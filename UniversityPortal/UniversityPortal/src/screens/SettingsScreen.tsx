@@ -2,27 +2,51 @@ import React, { useState } from 'react';
 import { usePortal } from '../context/PortalContext';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  department?: string;
+  semester?: string;
+}
+
 export const SettingsScreen: React.FC = () => {
-  const { profile, updateProfile } = usePortal();
+  const { profile, updateProfile, addToast } = usePortal();
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
   const [department, setDepartment] = useState(profile.department);
   const [semester, setSemester] = useState(profile.semester);
   const [emailAlerts, setEmailAlerts] = useState(profile.emailAlerts);
   const [deadlineReminders, setDeadlineReminders] = useState(profile.deadlineReminders);
-  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  const clearFieldError = (field: keyof FieldErrors) => {
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !department.trim() || !semester.trim()) {
-      setError('Please fill in all required profile fields.');
+    const errors: FieldErrors = {};
+
+    if (!name.trim()) errors.name = 'Full name is required.';
+    if (!email.trim()) {
+      errors.email = 'Email address is required.';
+    } else if (!EMAIL_REGEX.test(email.trim())) {
+      errors.email = 'Please enter a valid email address (e.g. name@giki.edu.pk).';
+    }
+    if (!department.trim()) errors.department = 'Department is required.';
+    if (!semester.trim()) errors.semester = 'Semester is required.';
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      addToast('Please fix the highlighted fields.', 'error');
       return;
     }
-    if (!email.includes('@')) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    setError('');
+
+    setFieldErrors({});
     updateProfile({
       ...profile,
       name: name.trim(),
@@ -34,20 +58,18 @@ export const SettingsScreen: React.FC = () => {
     });
   };
 
+  const inputClass = (hasError: boolean) =>
+    `mt-1.5 w-full rounded-lg border px-3.5 py-2 text-sm text-slate-900 focus:ring-2 focus:outline-none ${
+      hasError
+        ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
+        : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20'
+    }`;
+
   return (
     <Card>
       <CardHeader title="Profile & Preferences" subtitle="Manage your student information and alerts" />
       <CardBody>
         <form onSubmit={handleSubmit} className="max-w-xl space-y-4" noValidate>
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
-            >
-              {error}
-            </div>
-          )}
-
           <div>
             <label htmlFor="profile-id" className="block text-sm font-medium text-slate-700">
               Student ID
@@ -69,9 +91,14 @@ export const SettingsScreen: React.FC = () => {
               id="profile-name"
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
+              aria-invalid={Boolean(fieldErrors.name)}
+              onChange={(e) => {
+                setName(e.target.value);
+                clearFieldError('name');
+              }}
+              className={inputClass(Boolean(fieldErrors.name))}
             />
+            {fieldErrors.name && <p className="mt-1 text-xs text-rose-600">{fieldErrors.name}</p>}
           </div>
 
           <div>
@@ -82,9 +109,14 @@ export const SettingsScreen: React.FC = () => {
               id="profile-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
+              aria-invalid={Boolean(fieldErrors.email)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearFieldError('email');
+              }}
+              className={inputClass(Boolean(fieldErrors.email))}
             />
+            {fieldErrors.email && <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p>}
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -96,9 +128,16 @@ export const SettingsScreen: React.FC = () => {
                 id="profile-dept"
                 type="text"
                 value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
+                aria-invalid={Boolean(fieldErrors.department)}
+                onChange={(e) => {
+                  setDepartment(e.target.value);
+                  clearFieldError('department');
+                }}
+                className={inputClass(Boolean(fieldErrors.department))}
               />
+              {fieldErrors.department && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.department}</p>
+              )}
             </div>
 
             <div>
@@ -109,9 +148,16 @@ export const SettingsScreen: React.FC = () => {
                 id="profile-sem"
                 type="text"
                 value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
+                aria-invalid={Boolean(fieldErrors.semester)}
+                onChange={(e) => {
+                  setSemester(e.target.value);
+                  clearFieldError('semester');
+                }}
+                className={inputClass(Boolean(fieldErrors.semester))}
               />
+              {fieldErrors.semester && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.semester}</p>
+              )}
             </div>
           </div>
 

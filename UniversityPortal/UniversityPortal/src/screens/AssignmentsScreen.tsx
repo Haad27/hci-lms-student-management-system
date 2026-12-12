@@ -19,12 +19,14 @@ export const AssignmentsScreen: React.FC = () => {
   const { assignments, submitAssignment } = usePortal();
   const [filter, setFilter] = useState<'all' | AssignmentStatus>('all');
   const [selected, setSelected] = useState<Assignment | null>(null);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
 
   const visible =
     filter === 'all' ? assignments : assignments.filter((a) => a.status === filter);
 
   const handleMarkSubmitted = (id: string) => {
     submitAssignment(id);
+    setConfirmSubmit(false);
     setSelected((prev) => (prev && prev.id === id ? { ...prev, status: 'submitted' } : prev));
   };
 
@@ -77,7 +79,10 @@ export const AssignmentsScreen: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => setSelected(item)}
+                    onClick={() => {
+                      setConfirmSubmit(false);
+                      setSelected(item);
+                    }}
                     className="rounded-lg border border-slate-200 px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                   >
                     View Details
@@ -91,7 +96,10 @@ export const AssignmentsScreen: React.FC = () => {
 
       <Modal
         open={Boolean(selected)}
-        onClose={() => setSelected(null)}
+        onClose={() => {
+          setConfirmSubmit(false);
+          setSelected(null);
+        }}
         title={selected?.title ?? ''}
         subtitle={selected ? `${selected.courseCode} • Due ${selected.dueDate}` : undefined}
       >
@@ -102,19 +110,39 @@ export const AssignmentsScreen: React.FC = () => {
               <p className="mt-1 leading-relaxed text-slate-600">{selected.instructions}</p>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
               <Badge variant={STATUS_BADGE[selected.status].variant}>
                 {STATUS_BADGE[selected.status].label}
               </Badge>
 
-              {selected.status === 'pending' && (
+              {selected.status === 'pending' && !confirmSubmit && (
                 <button
                   type="button"
-                  onClick={() => handleMarkSubmitted(selected.id)}
+                  onClick={() => setConfirmSubmit(true)}
                   className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
                 >
                   Mark as Submitted
                 </button>
+              )}
+
+              {selected.status === 'pending' && confirmSubmit && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-slate-600">Submit this assignment?</span>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmSubmit(false)}
+                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMarkSubmitted(selected.id)}
+                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    Confirm Submission
+                  </button>
+                </div>
               )}
             </div>
           </div>

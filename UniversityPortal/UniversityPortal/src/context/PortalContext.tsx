@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   Announcement,
   Assignment,
@@ -38,6 +38,8 @@ interface PortalContextValue {
   toasts: ToastMessage[];
   addToast: (message: string, type?: ToastMessage['type']) => void;
   dismissToast: (id: string) => void;
+  darkMode: boolean;
+  toggleDarkMode: () => void;
 }
 
 const PortalContext = createContext<PortalContextValue | undefined>(undefined);
@@ -48,6 +50,24 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [profile, setProfile] = useState<StudentProfile>(DEMO_PROFILE);
   const [assignments, setAssignments] = useState<Assignment[]>(DEMO_ASSIGNMENTS);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('portal-dark-mode') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('portal-dark-mode', String(darkMode));
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode]);
+
+  const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
   const dismissToast = (id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -106,6 +126,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         toasts,
         addToast,
         dismissToast,
+        darkMode,
+        toggleDarkMode,
       }}
     >
       {children}

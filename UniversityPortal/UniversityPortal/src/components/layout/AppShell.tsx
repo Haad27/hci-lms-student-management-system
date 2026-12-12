@@ -9,11 +9,14 @@ import {
   Home,
   LogOut,
   Menu,
+  Moon,
   Settings,
+  Sun,
   X,
 } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 import { NavRoute } from '../../types/portal';
+import { Modal } from '../ui/Modal';
 
 const NAV_ITEMS: { id: NavRoute; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -27,8 +30,9 @@ const NAV_ITEMS: { id: NavRoute; label: string; icon: React.ComponentType<{ clas
 ];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { activeRoute, setActiveRoute, profile, logout } = usePortal();
+  const { activeRoute, setActiveRoute, profile, logout, darkMode, toggleDarkMode } = usePortal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const activeTitle = NAV_ITEMS.find((item) => item.id === activeRoute)?.label ?? 'Dashboard';
 
@@ -39,6 +43,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
@@ -97,6 +104,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="border-t border-slate-200 p-4 text-xs text-slate-500">
           <p className="font-medium text-slate-700">{profile.name}</p>
           <p>{profile.id}</p>
+          <p className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+            Demo Data
+          </p>
         </div>
       </aside>
 
@@ -118,7 +128,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <span className="hidden text-sm text-slate-600 sm:inline">{profile.name}</span>
             <button
               type="button"
-              onClick={logout}
+              onClick={toggleDarkMode}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Light mode' : 'Dark mode'}
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+            >
+              {darkMode ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLogoutConfirmOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -127,8 +146,38 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
+        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+          {children}
+        </main>
       </div>
+
+      <Modal
+        open={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        title="Confirm Logout"
+        maxWidth="sm"
+      >
+        <p className="text-sm text-slate-600">Are you sure you want to log out of the portal?</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setLogoutConfirmOpen(false)}
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setLogoutConfirmOpen(false);
+              logout();
+            }}
+            className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
+          >
+            Logout
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -19,6 +20,58 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Clean dark mode surface & text overrides */
+.dark body {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+.dark .bg-slate-50 {
+  background-color: #0f172a;
+}
+.dark .bg-white {
+  background-color: #1e293b;
+}
+.dark .bg-slate-100 {
+  background-color: #334155;
+}
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: #334155;
+}
+.dark .border-slate-100,
+.dark .divide-slate-100 > :not(:last-child) {
+  border-color: #293548;
+}
+.dark .text-slate-900 {
+  color: #f8fafc;
+}
+.dark .text-slate-700,
+.dark .text-slate-800 {
+  color: #e2e8f0;
+}
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+.dark .bg-blue-50 {
+  background-color: rgba(30, 64, 175, 0.25);
+}
+.dark .text-blue-800,
+.dark .text-blue-700 {
+  color: #93c5fd;
+}
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover {
+  background-color: #334155;
+}
+.dark input:not([type="checkbox"]) {
+  background-color: #0f172a;
+  color: #f8fafc;
 }
 
 /* Accessible skip-to-content link */
