@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { usePortal } from '../context/PortalContext';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const NAME_REGEX = /^[A-Za-z]+(?:[\s'-][A-Za-z]+)*$/;
+const DEPARTMENT_REGEX = /^[A-Za-z]+(?:[\s&-][A-Za-z]+)*$/;
+const SEMESTER_REGEX = /^(?:[1-8](?:st|nd|rd|th)\s+Semester|Semester\s+[1-8])$/i;
 
 interface FieldErrors {
   name?: string;
@@ -31,14 +34,34 @@ export const SettingsScreen: React.FC = () => {
     e.preventDefault();
     const errors: FieldErrors = {};
 
-    if (!name.trim()) errors.name = 'Full name is required.';
-    if (!email.trim()) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedDept = department.trim();
+    const trimmedSem = semester.trim();
+
+    if (!trimmedName) {
+      errors.name = 'Full name is required.';
+    } else if (trimmedName.length < 2 || !NAME_REGEX.test(trimmedName)) {
+      errors.name = 'Full name must contain only letters and spaces (at least 2 characters).';
+    }
+
+    if (!trimmedEmail) {
       errors.email = 'Email address is required.';
-    } else if (!EMAIL_REGEX.test(email.trim())) {
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
       errors.email = 'Please enter a valid email address (e.g. name@giki.edu.pk).';
     }
-    if (!department.trim()) errors.department = 'Department is required.';
-    if (!semester.trim()) errors.semester = 'Semester is required.';
+
+    if (!trimmedDept) {
+      errors.department = 'Department is required.';
+    } else if (trimmedDept.length < 2 || !DEPARTMENT_REGEX.test(trimmedDept)) {
+      errors.department = 'Department must contain only letters (e.g. Computer Science).';
+    }
+
+    if (!trimmedSem) {
+      errors.semester = 'Semester is required.';
+    } else if (!SEMESTER_REGEX.test(trimmedSem)) {
+      errors.semester = 'Enter a valid semester (e.g. 5th Semester).';
+    }
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);

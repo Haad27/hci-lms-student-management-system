@@ -10,9 +10,16 @@ export const GradesScreen: React.FC = () => {
     <div className="space-y-4">
       <Card>
         <CardBody className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium text-slate-500">Current Semester GPA</p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">3.67 / 4.00</p>
+          <div className="flex flex-wrap items-center gap-8">
+            <div>
+              <p className="text-xs font-medium text-slate-500">Semester GPA (SGPA)</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900">3.67 / 4.00</p>
+            </div>
+            <div className="hidden h-10 w-px bg-slate-200 sm:block" aria-hidden="true" />
+            <div>
+              <p className="text-xs font-medium text-slate-500">Cumulative GPA (CGPA)</p>
+              <p className="mt-1 text-2xl font-bold text-blue-700">3.74 / 4.00</p>
+            </div>
           </div>
           <Badge variant="success">Good Academic Standing</Badge>
         </CardBody>
