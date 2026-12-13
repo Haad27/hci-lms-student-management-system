@@ -66,6 +66,25 @@ export interface Announcement {
   body: string;
 }
 
+export interface SubmissionRecord {
+  submittedAt: string;
+  fileName?: string;
+  submissionLink?: string;
+  note?: string;
+}
+
+export interface CatalogCourse {
+  id: string;
+  code: string;
+  title: string;
+  credits: number;
+  instructor: string;
+  schedule: string;
+  day: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri';
+  time: string;
+  room: string;
+}
+
 export interface StudentProfile {
   id: string;
   name: string;
