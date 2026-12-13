@@ -65,6 +65,46 @@ export const DEMO_COURSES: Course[] = [
   },
 ];
 
+import { CatalogCourse } from '../types/portal';
+
+export const AVAILABLE_COURSE_CATALOG: CatalogCourse[] = [
+  {
+    id: 'cs361',
+    code: 'CS361',
+    title: 'Artificial Intelligence',
+    credits: 3,
+    instructor: 'Dr. Kamran Malik',
+    schedule: 'Tue, Thu 09:00 AM',
+    day: 'Tue',
+    time: '09:00 - 10:30',
+    room: 'LH-2',
+  },
+  {
+    id: 'cs382',
+    code: 'CS382',
+    title: 'Web Engineering',
+    credits: 3,
+    instructor: 'Ms. Hina Raza',
+    schedule: 'Thu 02:00 PM',
+    day: 'Thu',
+    time: '14:00 - 15:30',
+    room: 'Lab-3',
+  },
+  {
+    id: 'cs391',
+    code: 'CS391',
+    title: 'Entrepreneurship & Tech Ventures',
+    credits: 2,
+    instructor: 'Mr. Bilal Ahmed',
+    schedule: 'Fri 10:00 AM',
+    day: 'Fri',
+    time: '10:00 - 12:00',
+    room: 'LH-5',
+  },
+];
+
+export const MAX_CREDIT_HOURS = 18;
+
 export const DEMO_TIMETABLE: TimetableEntry[] = [
   { id: 't1', day: 'Mon', time: '09:00 – 10:15', courseCode: 'CS372', courseTitle: 'Human-Computer Interaction', room: 'Room A-204' },
   { id: 't2', day: 'Mon', time: '11:30 – 12:45', courseCode: 'CS340', courseTitle: 'Operating Systems', room: 'Lab B-102' },
