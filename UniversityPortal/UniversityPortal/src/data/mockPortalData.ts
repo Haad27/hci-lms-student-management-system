@@ -2,11 +2,14 @@ import {
   Announcement,
   Assignment,
   AttendanceRecord,
+  CatalogCourse,
   Course,
   GradeRecord,
   StudentProfile,
   TimetableEntry,
 } from '../types/portal';
+
+export const MAX_CREDIT_HOURS = 18;
 
 export const DEMO_PROFILE: StudentProfile = {
   id: '2024-CS-042',
@@ -65,45 +68,75 @@ export const DEMO_COURSES: Course[] = [
   },
 ];
 
-import { CatalogCourse } from '../types/portal';
-
-export const AVAILABLE_COURSE_CATALOG: CatalogCourse[] = [
+export const COURSE_CATALOG: CatalogCourse[] = [
   {
-    id: 'cs361',
+    ...DEMO_COURSES[0],
+    timetableSlots: [
+      { day: 'Mon', time: '09:00 – 10:15', room: 'Room A-204' },
+      { day: 'Wed', time: '09:00 – 10:15', room: 'Room A-204' },
+    ],
+  },
+  {
+    ...DEMO_COURSES[1],
+    timetableSlots: [
+      { day: 'Tue', time: '10:30 – 11:45', room: 'Room C-301' },
+      { day: 'Thu', time: '10:30 – 11:45', room: 'Room C-301' },
+    ],
+  },
+  {
+    ...DEMO_COURSES[2],
+    timetableSlots: [
+      { day: 'Mon', time: '11:30 – 12:45', room: 'Lab B-102' },
+      { day: 'Wed', time: '11:30 – 12:45', room: 'Lab B-102' },
+    ],
+  },
+  {
+    ...DEMO_COURSES[3],
+    timetableSlots: [{ day: 'Fri', time: '09:30 – 11:30', room: 'Room D-105' }],
+  },
+  {
+    id: 'c5',
     code: 'CS361',
     title: 'Artificial Intelligence',
     credits: 3,
     instructor: 'Dr. Kamran Malik',
-    schedule: 'Tue, Thu 09:00 AM',
-    day: 'Tue',
-    time: '09:00 - 10:30',
-    room: 'LH-2',
+    email: 'kamran.malik@giki.edu.pk',
+    description: 'Search algorithms, heuristic planning, knowledge representation, and introductory machine learning.',
+    schedule: 'Tue & Thu • 09:00 – 10:15',
+    resources: ['AI Course Outline.pdf', 'A-Star Search Notes.pdf'],
+    timetableSlots: [
+      { day: 'Tue', time: '09:00 – 10:15', room: 'Room A-108' },
+      { day: 'Thu', time: '09:00 – 10:15', room: 'Room A-108' },
+    ],
   },
   {
-    id: 'cs382',
+    id: 'c6',
     code: 'CS382',
     title: 'Web Engineering',
     credits: 3,
     instructor: 'Ms. Hina Raza',
-    schedule: 'Thu 02:00 PM',
-    day: 'Thu',
-    time: '14:00 - 15:30',
-    room: 'Lab-3',
+    email: 'hina.raza@giki.edu.pk',
+    description: 'Modern component architecture, REST APIs, state management, and web accessibility standards.',
+    schedule: 'Tue & Thu • 14:00 – 15:15',
+    resources: ['React Architecture Guide.pdf', 'WCAG 2.2 Checklist.pdf'],
+    timetableSlots: [
+      { day: 'Tue', time: '14:00 – 15:15', room: 'Lab B-201' },
+      { day: 'Thu', time: '14:00 – 15:15', room: 'Lab B-201' },
+    ],
   },
   {
-    id: 'cs391',
+    id: 'c7',
     code: 'CS391',
     title: 'Entrepreneurship & Tech Ventures',
     credits: 2,
-    instructor: 'Mr. Bilal Ahmed',
-    schedule: 'Fri 10:00 AM',
-    day: 'Fri',
-    time: '10:00 - 12:00',
-    room: 'LH-5',
+    instructor: 'Mr. Tariq Javed',
+    email: 'tariq.javed@giki.edu.pk',
+    description: 'Business model design, customer discovery, financial basics, and startup pitching for engineers.',
+    schedule: 'Fri • 14:00 – 16:00',
+    resources: ['Business Model Canvas.pdf', 'Pitch Deck Guide.pptx'],
+    timetableSlots: [{ day: 'Fri', time: '14:00 – 16:00', room: 'Room D-201' }],
   },
 ];
-
-export const MAX_CREDIT_HOURS = 18;
 
 export const DEMO_TIMETABLE: TimetableEntry[] = [
   { id: 't1', day: 'Mon', time: '09:00 – 10:15', courseCode: 'CS372', courseTitle: 'Human-Computer Interaction', room: 'Room A-204' },
@@ -134,7 +167,8 @@ export const DEMO_ASSIGNMENTS: Assignment[] = [
     id: 'a1',
     courseCode: 'CS372',
     title: 'Portal Usability Evaluation Report',
-    dueDate: '2026-12-16',
+    assignedAt: '2026-12-01T09:00:00',
+    dueDate: '2026-12-16T23:59:00',
     status: 'pending',
     instructions: 'Conduct usability testing with 3–5 student participants and document key observations and improvements.',
   },
@@ -142,7 +176,8 @@ export const DEMO_ASSIGNMENTS: Assignment[] = [
     id: 'a2',
     courseCode: 'CS311',
     title: 'Normalization & SQL Queries Lab',
-    dueDate: '2026-12-18',
+    assignedAt: '2026-12-02T10:30:00',
+    dueDate: '2026-12-11T23:59:00', // Past due: demonstrates the Submit Late option immediately
     status: 'pending',
     instructions: 'Normalize the sample university schema to 3NF and write 10 SQL queries for reporting.',
   },
@@ -150,7 +185,8 @@ export const DEMO_ASSIGNMENTS: Assignment[] = [
     id: 'a3',
     courseCode: 'CS340',
     title: 'CPU Scheduling Simulation',
-    dueDate: '2026-12-20',
+    assignedAt: '2026-12-05T11:30:00',
+    dueDate: '2026-12-20T17:00:00',
     status: 'pending',
     instructions: 'Implement Round-Robin and Shortest-Job-First scheduling in C and compare average waiting times.',
   },
@@ -158,17 +194,30 @@ export const DEMO_ASSIGNMENTS: Assignment[] = [
     id: 'a4',
     courseCode: 'MG210',
     title: 'Project Abstract Revision',
-    dueDate: '2026-12-10',
+    assignedAt: '2026-12-01T09:30:00',
+    dueDate: '2026-12-10T23:59:00',
     status: 'submitted',
     instructions: 'Submit a 250-word revised abstract following IEEE formatting guidelines.',
+    submission: {
+      submittedAt: 'Dec 9, 2026, 4:15 PM',
+      isLate: false,
+      fileName: 'MG210_Abstract_Revision.pdf',
+      note: 'Revised to follow IEEE two-column abstract limits.',
+    },
   },
   {
     id: 'a5',
     courseCode: 'CS372',
     title: 'Low-Fidelity Wireframe Sketch',
-    dueDate: '2026-12-04',
+    assignedAt: '2026-11-24T09:00:00',
+    dueDate: '2026-12-04T23:59:00',
     status: 'graded',
     instructions: 'Create clean wireframes for the student dashboard, timetable, and assignments screens.',
+    submission: {
+      submittedAt: 'Dec 3, 2026, 8:42 PM',
+      isLate: false,
+      fileName: 'CS372_Wireframes_v1.pdf',
+    },
   },
 ];
 
@@ -179,6 +228,8 @@ export const DEMO_ANNOUNCEMENTS: Announcement[] = [
     category: 'Exam',
     date: '2026-12-12',
     body: 'The Fall 2026 final examination timetable has been posted by the Examination Office. Please verify your course rooms and timings.',
+    isRead: false,
+    isBookmarked: false,
   },
   {
     id: 'n2',
@@ -186,6 +237,8 @@ export const DEMO_ANNOUNCEMENTS: Announcement[] = [
     category: 'Academic',
     date: '2026-12-11',
     body: 'All CS372 groups must submit their interactive prototype and usability testing report by 14 December 2026.',
+    isRead: false,
+    isBookmarked: true,
   },
   {
     id: 'n3',
@@ -193,6 +246,8 @@ export const DEMO_ANNOUNCEMENTS: Announcement[] = [
     category: 'Campus',
     date: '2026-12-09',
     body: 'The Central Library will remain open until 11:00 PM on weekdays starting next Monday to support exam preparation.',
+    isRead: true,
+    isBookmarked: false,
   },
   {
     id: 'n4',
@@ -200,5 +255,7 @@ export const DEMO_ANNOUNCEMENTS: Announcement[] = [
     category: 'Academic',
     date: '2026-12-07',
     body: 'Students who missed Lab 4 may attend the makeup session on Friday at 2:00 PM in Lab B-102.',
+    isRead: true,
+    isBookmarked: false,
   },
 ];
