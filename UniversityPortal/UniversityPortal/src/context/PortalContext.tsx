@@ -3,10 +3,12 @@ import {
   Announcement,
   Assignment,
   AttendanceRecord,
+  CatalogCourse,
   Course,
   GradeRecord,
   NavRoute,
   StudentProfile,
+  SubmissionRecord,
   TimetableEntry,
   ToastMessage,
 } from '../types/portal';
@@ -18,7 +20,33 @@ import {
   DEMO_GRADES,
   DEMO_PROFILE,
   DEMO_TIMETABLE,
+  MAX_CREDIT_HOURS,
 } from '../data/mockPortalData';
+
+const STORAGE_KEY = 'portal-interactive-state-v2';
+
+interface PersistedPortalState {
+  profile: StudentProfile;
+  courses: Course[];
+  timetable: TimetableEntry[];
+  attendance: AttendanceRecord[];
+  assignments: Assignment[];
+  announcements: Announcement[];
+}
+
+function loadSavedField<K extends keyof PersistedPortalState>(
+  key: K,
+  fallback: PersistedPortalState[K]
+): PersistedPortalState[K] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<PersistedPortalState>;
+    return parsed[key] !== undefined ? (parsed[key] as PersistedPortalState[K]) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 interface PortalContextValue {
   isLoggedIn: boolean;
@@ -29,12 +57,22 @@ interface PortalContextValue {
   profile: StudentProfile;
   updateProfile: (next: StudentProfile) => void;
   courses: Course[];
+  enrollCourse: (course: CatalogCourse) => { ok: boolean; error?: string };
+  dropCourse: (courseCode: string) => void;
   timetable: TimetableEntry[];
   attendance: AttendanceRecord[];
   grades: GradeRecord[];
   assignments: Assignment[];
-  submitAssignment: (id: string) => void;
+  submitAssignment: (
+    id: string,
+    payload?: Omit<SubmissionRecord, 'submittedAt' | 'isLate'>
+  ) => void;
+  withdrawSubmission: (id: string) => void;
   announcements: Announcement[];
+  markAnnouncementRead: (id: string) => void;
+  toggleAnnouncementRead: (id: string) => void;
+  toggleAnnouncementBookmark: (id: string) => void;
+  resetDemoData: () => void;
   toasts: ToastMessage[];
   addToast: (message: string, type?: ToastMessage['type']) => void;
   dismissToast: (id: string) => void;
@@ -47,8 +85,26 @@ const PortalContext = createContext<PortalContextValue | undefined>(undefined);
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('dashboard');
-  const [profile, setProfile] = useState<StudentProfile>(DEMO_PROFILE);
-  const [assignments, setAssignments] = useState<Assignment[]>(DEMO_ASSIGNMENTS);
+
+  const [profile, setProfile] = useState<StudentProfile>(() =>
+    loadSavedField('profile', DEMO_PROFILE)
+  );
+  const [courses, setCourses] = useState<Course[]>(() =>
+    loadSavedField('courses', DEMO_COURSES)
+  );
+  const [timetable, setTimetable] = useState<TimetableEntry[]>(() =>
+    loadSavedField('timetable', DEMO_TIMETABLE)
+  );
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>(() =>
+    loadSavedField('attendance', DEMO_ATTENDANCE)
+  );
+  const [assignments, setAssignments] = useState<Assignment[]>(() =>
+    loadSavedField('assignments', DEMO_ASSIGNMENTS)
+  );
+  const [announcements, setAnnouncements] = useState<Announcement[]>(() =>
+    loadSavedField('announcements', DEMO_ANNOUNCEMENTS)
+  );
+
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
@@ -67,6 +123,22 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    try {
+      const snapshot: PersistedPortalState = {
+        profile,
+        courses,
+        timetable,
+        attendance,
+        assignments,
+        announcements,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    } catch {
+      // ignore storage errors
+    }
+  }, [profile, courses, timetable, attendance, assignments, announcements]);
+
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
   const dismissToast = (id: string) => {
@@ -76,7 +148,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const addToast = (message: string, type: ToastMessage['type'] = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => dismissToast(id), 3500);
+    setTimeout(() => dismissToast(id), 4000);
   };
 
   const login = (name: string, password: string) => {
@@ -94,16 +166,149 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setActiveRoute('dashboard');
   };
 
-  const submitAssignment = (id: string) => {
+  const submitAssignment = (
+    id: string,
+    payload?: Omit<SubmissionRecord, 'submittedAt' | 'isLate'>
+  ) => {
+    const now = new Date();
+    const submittedAt = now.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+    const target = assignments.find((a) => a.id === id);
+    const dueTime = target ? new Date(target.dueDate).getTime() : NaN;
+    const isLate = !Number.isNaN(dueTime) && now.getTime() > dueTime;
+
     setAssignments((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status: 'submitted' } : a))
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              status: 'submitted',
+              submission: {
+                submittedAt,
+                isLate,
+                fileName: payload?.fileName,
+                submissionLink: payload?.submissionLink,
+                note: payload?.note,
+              },
+            }
+          : a
+      )
     );
-    addToast('Assignment marked as submitted.', 'success');
+
+    if (isLate) {
+      addToast(`Late submission recorded on ${submittedAt}.`, 'info');
+    } else {
+      addToast(`Assignment submitted on ${submittedAt}.`, 'success');
+    }
+  };
+
+  const withdrawSubmission = (id: string) => {
+    setAssignments((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? { ...a, status: 'pending', submission: undefined }
+          : a
+      )
+    );
+    addToast('Submission withdrawn. Assignment returned to pending.', 'info');
+  };
+
+  const enrollCourse = (course: CatalogCourse): { ok: boolean; error?: string } => {
+    if (courses.some((c) => c.code === course.code)) {
+      return { ok: false, error: `You are already enrolled in ${course.code}.` };
+    }
+
+    const currentCredits = courses.reduce((sum, c) => sum + c.credits, 0);
+    if (currentCredits + course.credits > MAX_CREDIT_HOURS) {
+      return {
+        ok: false,
+        error: `Adding ${course.code} (${course.credits} cr) exceeds the ${MAX_CREDIT_HOURS}-credit semester limit (current: ${currentCredits} cr). Drop a course first.`,
+      };
+    }
+
+    const { timetableSlots, ...enrolledCourse } = course;
+    setCourses((prev) => [...prev, enrolledCourse]);
+
+    const newEntries: TimetableEntry[] = timetableSlots.map((slot, idx) => ({
+      id: `tt-${course.code}-${idx}-${Date.now()}`,
+      day: slot.day,
+      time: slot.time,
+      courseCode: course.code,
+      courseTitle: course.title,
+      room: slot.room,
+    }));
+    setTimetable((prev) => [...prev, ...newEntries]);
+
+    setAttendance((prev) => {
+      if (prev.some((a) => a.courseCode === course.code)) return prev;
+      return [
+        ...prev,
+        {
+          courseCode: course.code,
+          courseTitle: course.title,
+          attended: 0,
+          total: 0,
+        },
+      ];
+    });
+
+    addToast(`Enrolled in ${course.code} — ${course.title}.`, 'success');
+    return { ok: true };
+  };
+
+  const dropCourse = (courseCode: string) => {
+    const target = courses.find((c) => c.code === courseCode);
+    if (!target) return;
+
+    setCourses((prev) => prev.filter((c) => c.code !== courseCode));
+    setTimetable((prev) => prev.filter((t) => t.courseCode !== courseCode));
+    setAttendance((prev) => prev.filter((a) => a.courseCode !== courseCode));
+
+    addToast(`Dropped ${courseCode}. You can re-add it anytime from Add Course.`, 'info');
+  };
+
+  const markAnnouncementRead = (id: string) => {
+    setAnnouncements((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, isRead: true } : a))
+    );
+  };
+
+  const toggleAnnouncementRead = (id: string) => {
+    setAnnouncements((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, isRead: !a.isRead } : a))
+    );
+  };
+
+  const toggleAnnouncementBookmark = (id: string) => {
+    setAnnouncements((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, isBookmarked: !a.isBookmarked } : a))
+    );
   };
 
   const updateProfile = (next: StudentProfile) => {
     setProfile(next);
     addToast('Profile settings saved.', 'success');
+  };
+
+  const resetDemoData = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setProfile(DEMO_PROFILE);
+    setCourses(DEMO_COURSES);
+    setTimetable(DEMO_TIMETABLE);
+    setAttendance(DEMO_ATTENDANCE);
+    setAssignments(DEMO_ASSIGNMENTS);
+    setAnnouncements(DEMO_ANNOUNCEMENTS);
+    addToast('Portal data reset to default demo state.', 'info');
   };
 
   return (
@@ -116,13 +321,20 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setActiveRoute,
         profile,
         updateProfile,
-        courses: DEMO_COURSES,
-        timetable: DEMO_TIMETABLE,
-        attendance: DEMO_ATTENDANCE,
+        courses,
+        enrollCourse,
+        dropCourse,
+        timetable,
+        attendance,
         grades: DEMO_GRADES,
         assignments,
         submitAssignment,
-        announcements: DEMO_ANNOUNCEMENTS,
+        withdrawSubmission,
+        announcements,
+        markAnnouncementRead,
+        toggleAnnouncementRead,
+        toggleAnnouncementBookmark,
+        resetDemoData,
         toasts,
         addToast,
         dismissToast,
