@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Portal — HCI User Workflows, Wireframes & Interactive Prototype</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-strong: #64748b;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #94a3b8;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --hotspot: #2563eb;
+      --wire-bg: #f1f5f9;
+      --wire-fill: #e2e8f0;
+      --wire-dark: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header.studio-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    nav.studio-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    main.studio-main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .section-bar h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .section-bar p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1e40af; }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .toggle-pill input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fafafa;
+    }
+    .card-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .card-head span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-body {
+      padding: 16px;
+      background: #ffffff;
+      overflow-x: auto;
+    }
+    .card-body svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .annotations-list {
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--muted);
+      display: none;
+    }
+    .show-annotations .annotations-list { display: block; }
+    .annotations-list strong { color: var(--text); }
+    .annotations-list ul { margin: 6px 0 0; padding-left: 18px; }
+    .annotations-list li { margin-bottom: 4px; }
+    .anno-layer { display: none; }
+    .show-annotations .anno-layer { display: block; }
+
+    /* Interactive Prototype Frame */
+    .proto-shell-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+    .browser-chrome {
+      background: #e2e8f0;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chrome-dots { display: flex; gap: 6px; }
+    .chrome-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; }
+    .chrome-url {
+      flex: 1;
+      max-width: 520px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .proto-viewport {
+      min-height: 620px;
+      background: #f8fafc;
+      position: relative;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .proto-viewport.dark-wire {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+    .proto-viewport.dark-wire .w-box,
+    .proto-viewport.dark-wire .w-sidebar,
+    .proto-viewport.dark-wire .w-topbar,
+    .proto-viewport.dark-wire .w-modal-card {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    .proto-viewport.dark-wire .w-muted { color: #94a3b8; }
+    .proto-viewport.dark-wire .w-table th { background: #0f172a; color: #cbd5e1; border-color: #475569; }
+    .proto-viewport.dark-wire .w-table td { border-color: #334155; }
+    .proto-viewport.dark-wire .w-input { background: #0f172a; border-color: #475569; color: #f8fafc; }
+    .proto-viewport.dark-wire .w-btn { background: #334155; border-color: #64748b; color: #f8fafc; }
+    .proto-viewport.dark-wire .w-nav-item.active { background: #334155; border-color: #94a3b8; color: #ffffff; }
+
+    /* Wireframe Prototype Primitives */
+    .w-login-wrap {
+      min-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+      position: relative;
+    }
+    .w-box {
+      background: #ffffff;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .w-dashed {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .w-muted { color: #64748b; font-size: 12px; }
+    .w-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #64748b;
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .w-btn {
+      border: 1.5px solid #334155;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .w-btn:hover { background: #e2e8f0; }
+    .w-btn-solid {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+    .w-btn-solid:hover { background: #334155; }
+    .w-badge {
+      display: inline-block;
+      border: 1.5px solid #64748b;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .w-app {
+      display: flex;
+      min-height: 620px;
+    }
+    .w-sidebar {
+      width: 220px;
+      border-right: 2px solid #475569;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .w-sidebar-head {
+      padding: 14px 16px;
+      border-bottom: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .w-logo-stub {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #334155;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 11px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .w-nav {
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .w-nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .w-nav-item:hover { background: #f1f5f9; }
+    .w-nav-item.active {
+      background: #e2e8f0;
+      border-color: #334155;
+      color: #0f172a;
+    }
+    .w-nav-icon {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid currentColor;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .w-sidebar-foot {
+      padding: 12px 16px;
+      border-top: 2px solid #cbd5e1;
+      font-size: 12px;
+    }
+    .w-main-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .w-topbar {
+      height: 56px;
+      border-bottom: 2px solid #475569;
+      background: #ffffff;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .w-content {
+      padding: 20px;
+      flex: 1;
+    }
+    .w-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .w-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .w-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .w-table th, .w-table td {
+      border-bottom: 1.5px solid #cbd5e1;
+      padding: 9px 12px;
+      text-align: left;
+    }
+    .w-table th {
+      background: #f1f5f9;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #475569;
+    }
+    .w-progress {
+      width: 80px;
+      height: 8px;
+      border: 1.5px solid #475569;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .w-progress > div {
+      height: 100%;
+      background: #475569;
+    }
+
+    /* Hotspot highlight mode */
+    .show-hotspots [data-hotspot] {
+      outline: 2px dashed var(--hotspot) !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Modal & Toast in prototype */
+    .w-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+    .w-modal-backdrop.open { display: flex; }
+    .w-modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+    .w-toast {
+      position: absolute;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1.5px solid #475569;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 30;
+      display: none;
+    }
+    .w-toast.show { display: block; }
+    .w-alert {
+      border: 1.5px solid #334155;
+      background: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .w-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .w-grid-2 { grid-template-columns: 1fr; }
+      .w-sidebar { width: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <div class="brand">
+      <div class="brand-badge">HCI</div>
+      <div>
+        <h1>University Portal — Design Studio</h1>
+        <p>CS372 Semester Project • User Workflows, Low-Fidelity Wireframes & Interactive Prototype</p>
+      </div>
+    </div>
+    <nav class="studio-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="workflows" type="button">1. User Workflows (4)</button>
+      <button class="tab-btn" data-tab="wireframes" type="button">2. Low-Fidelity Wireframes (9)</button>
+      <button class="tab-btn" data-tab="prototype" type="button">3. Interactive Wireframe Prototype</button>
+    </nav>
+  </header>
+
+  <main class="studio-main">
+    <!-- TAB 1: USER WORKFLOWS -->
+    <section id="tab-workflows" class="tab-panel active">
+      <div class="section-bar">
+        <div>
+          <h2>User Workflows (Task Flows)</h2>
+          <p>Publication-ready SVG flowcharts matching the implemented University Portal interactions. Export as PNG or SVG for your IEEE report.</p>
+        </div>
+      </div>
+      <div id="workflows-grid" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 2: LOW-FIDELITY WIREFRAMES -->
+    <section id="tab-wireframes" class="tab-panel">
+      <div class="section-bar">
+        <div>
+          <h2>Low-Fidelity Wireframes (All 9 Screens)</h2>
+          <p>1:1 structural wireframes of every screen in <code>UniversityPortal/src/screens/</code>. Toggle HCI annotations or export figures.</p>
+        </div>
+        <div class="controls">
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggle-annotations" checked />
+            Show HCI Annotations
+          </label>
+        </div>
+      </div>
+      <div id="wireframes-grid" class="grid-2 show-annotations"></div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE PROTOTYPE -->
+    <section id="tab-prototype" class="tab-panel">
+      <div class="section-bar">
+        <div>
+          <h2>Interactive Low-Fidelity Wireframe Prototype</h2>
+          <p>Click through the complete student portal in wireframe mode: test login validation, sidebar navigation, filters, modals, and feedback toasts.</p>
+        </div>
+        <div class="controls">
+          <label class="toggle-pill">
+            <input type="checkbox" id="toggle-hotspots" />
+            Show Clickable Hotspots
+          </label>
+          <button class="btn" id="btn-reset-proto" type="button">Reset Prototype</button>
+        </div>
+      </div>
+
+      <div class="proto-shell-wrap">
+        <div class="browser-chrome">
+          <div class="chrome-dots">
+            <span class="chrome-dot"></span>
+            <span class="chrome-dot"></span>
+            <span class="chrome-dot"></span>
+          </div>
+          <div class="chrome-url" id="proto-url">wireframe://university-portal/login</div>
+          <div style="font-size:12px; color:#475569; font-weight:600;" id="proto-state-badge">Screen: LoginScreen</div>
+        </div>
+        <div class="proto-viewport" id="proto-viewport">
+          <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // TAB SWITCHING
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // =========================================================================
+    // SVG EXPORT HELPERS (SVG & High-DPI PNG via Canvas)
+    // =========================================================================
+    function downloadSVG(svgId, filename) {
+      const svgEl = document.getElementById(svgId);
+      const serializer = new XMLSerializer();
+      const source = '<?xml version="1.0" standalone="no"?>\r\n' + serializer.serializeToString(svgEl);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, filename + '.svg');
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadPNG(svgId, filename) {
+      const svgEl = document.getElementById(svgId);
+      const w = parseInt(svgEl.getAttribute('width'), 10) || 800;
+      const h = parseInt(svgEl.getAttribute('height'), 10) || 500;
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = function () {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        const pngUrl = canvas.toDataURL('image/png');
+        triggerDownload(pngUrl, filename + '.png');
+      };
+      img.src = url;
+    }
+
+    function triggerDownload(url, name) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // =========================================================================
+    // SHARED SVG DEFS & DRAWING PRIMITIVES
+    // =========================================================================
+    const SVG_FONT = 'Arial, Helvetica, sans-serif';
+    const ARROW_DEFS = `
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+        </marker>
+        <marker id="arrow-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c" />
+        </marker>
+      </defs>
+    `;
+
+    function wfPill(x, y, w, h, title, fill = '#0f172a', text = '#ffffff') {
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}" stroke="#0f172a" stroke-width="1.8"/>
+        <text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-family="${SVG_FONT}" font-size="12" font-weight="700" fill="${text}">${title}</text>
+      `;
+    }
+
+    function wfBox(x, y, w, h, line1, line2 = '', fill = '#ffffff', stroke = '#334155') {
+      const cy = line2 ? y + h / 2 - 4 : y + h / 2 + 4;
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <text x="${x + w / 2}" y="${cy}" text-anchor="middle" font-family="${SVG_FONT}" font-size="12" font-weight="700" fill="#0f172a">${line1}</text>
+        ${line2 ? `<text x="${x + w / 2}" y="${cy + 15}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10.5" fill="#475569">${line2}</text>` : ''}
+      `;
+    }
+
+    function wfDiamond(cx, cy, rx, ry, line1, line2 = '') {
+      const pts = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
+      return `
+        <polygon points="${pts}" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+        <text x="${cx}" y="${line2 ? cy - 2 : cy + 4}" text-anchor="middle" font-family="${SVG_FONT}" font-size="11.5" font-weight="700" fill="#1e3a8a">${line1}</text>
+        ${line2 ? `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" fill="#1e40af">${line2}</text>` : ''}
+      `;
+    }
+
+    function wfArrow(d, label = '', lx = 0, ly = 0, isErr = false) {
+      const col = isErr ? '#b91c1c' : '#334155';
+      const mk = isErr ? 'url(#arrow-err)' : 'url(#arrow)';
+      return `
+        <path d="${d}" fill="none" stroke="${col}" stroke-width="1.7" marker-end="${mk}" ${isErr ? 'stroke-dasharray="5,3"' : ''}/>
+        ${label ? `<rect x="${lx - 26}" y="${ly - 10}" width="52" height="16" rx="4" fill="#ffffff" stroke="${col}" stroke-width="0.8"/>
+        <text x="${lx}" y="${ly + 2}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="${col}">${label}</text>` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: 4 USER WORKFLOW DIAGRAMS
+    // =========================================================================
+    const WORKFLOWS = [
+      {
+        id: 'wf-auth',
+        title: 'Workflow 1: Authentication & Dashboard Entry',
+        subtitle: 'LoginScreen → Client Validation → Error Feedback / AppShell Dashboard',
+        svg: `
+          <svg id="svg-wf-auth" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460">
+            ${ARROW_DEFS}
+            <rect width="680" height="460" fill="#ffffff"/>
+            <text x="20" y="28" font-family="${SVG_FONT}" font-size="13" font-weight="700" fill="#0f172a">Fig 1. Student Authentication &amp; Dashboard Entry Workflow</text>
+            ${wfPill(260, 48, 160, 34, 'Start: Open Portal')}
+            ${wfArrow('M 340 82 L 340 108')}
+            ${wfBox(225, 110, 230, 48, 'Login Screen', 'Pre-filled demo credentials or input')}
+            ${wfArrow('M 340 158 L 340 184')}
+            ${wfBox(225, 186, 230, 44, 'Click "Sign In" Button', 'Optional: Toggle password / Dark mode')}
+            ${wfArrow('M 340 230 L 340 256')}
+            ${wfDiamond(340, 294, 110, 36, 'Valid Email &', 'Password >= 4 chars?')}
+            ${wfArrow('M 230 294 L 105 294 L 105 258', 'No', 168, 294, true)}
+            ${wfBox(20, 198, 170, 58, 'Show Error Alert', 'role="alert" inline banner', '#fef2f2', '#b91c1c')}
+            ${wfArrow('M 105 198 L 105 134 L 222 134', 'Retry', 105, 152, true)}
+            ${wfArrow('M 340 330 L 340 360', 'Yes', 340, 345)}
+            ${wfBox(210, 362, 260, 46, 'Load AppShell & Dashboard', 'KPIs, Quick Actions, Deadlines, Notices', '#f0fdf4', '#15803d')}
+            ${wfArrow('M 470 385 L 525 385')}
+            ${wfPill(528, 368, 132, 34, 'End: Logged In', '#1d4ed8')}
+          </svg>
+        `
+      },
+      {
+        id: 'wf-courses',
+        title: 'Workflow 2: Course Inspection & Weekly Timetable',
+        subtitle: 'CoursesScreen Modal Details → TimetableScreen Day Filtering',
+        svg: `
+          <svg id="svg-wf-courses" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460">
+            ${ARROW_DEFS}
+            <rect width="680" height="460" fill="#ffffff"/>
+            <text x="20" y="28" font-family="${SVG_FONT}" font-size="13" font-weight="700" fill="#0f172a">Fig 2. Course Details &amp; Weekly Timetable Navigation Workflow</text>
+            ${wfPill(30, 54, 145, 34, 'Dashboard / Nav')}
+            ${wfArrow('M 175 71 L 220 71')}
+            ${wfBox(222, 48, 210, 46, 'Select "Courses" Route', '2-column grid of enrolled courses')}
+            ${wfArrow('M 327 94 L 327 124')}
+            ${wfBox(222, 126, 210, 46, 'Click "View Details"', 'Opens Course Detail Modal')}
+            ${wfArrow('M 432 149 L 478 149')}
+            ${wfBox(480, 120, 175, 58, 'Inspect Modal Info', 'Description, Schedule, Email, Resources', '#f8fafc')}
+            ${wfArrow('M 567 178 L 567 216 L 327 216 L 327 240', 'Close', 450, 216)}
+            ${wfBox(215, 242, 224, 46, 'Navigate to "Timetable"', 'Via Sidebar or Quick Action')}
+            ${wfArrow('M 327 288 L 327 316')}
+            ${wfDiamond(327, 352, 110, 34, 'Filter by Day?', 'All | Mon..Fri')}
+            ${wfArrow('M 437 352 L 490 352', 'Day Pill', 464, 352)}
+            ${wfBox(492, 328, 165, 48, 'Update Table Rows', 'Matching day, time, room')}
+            ${wfArrow('M 327 386 L 327 412', 'View All', 327, 400)}
+            ${wfPill(247, 414, 160, 32, 'End: Schedule Viewed', '#1d4ed8')}
+          </svg>
+        `
+      },
+      {
+        id: 'wf-assignments',
+        title: 'Workflow 3: Assignment Filtering & Submission',
+        subtitle: 'AssignmentsScreen → Filter Pills → Detail Modal → Mark as Submitted + Toast',
+        svg: `
+          <svg id="svg-wf-assignments" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460">
+            ${ARROW_DEFS}
+            <rect width="680" height="460" fill="#ffffff"/>
+            <text x="20" y="28" font-family="${SVG_FONT}" font-size="13" font-weight="700" fill="#0f172a">Fig 3. Assignment Filtering &amp; Submission Workflow</text>
+            ${wfPill(250, 48, 180, 34, 'Open Assignments Screen')}
+            ${wfArrow('M 340 82 L 340 108')}
+            ${wfBox(215, 110, 250, 44, 'Select Status Filter Pill', 'All | Pending | Submitted | Graded')}
+            ${wfArrow('M 340 154 L 340 180')}
+            ${wfDiamond(340, 214, 105, 32, 'Matching items', 'count > 0?')}
+            ${wfArrow('M 235 214 L 110 214', 'No (0)', 175, 214, true)}
+            ${wfBox(20, 188, 90, 52, 'EmptyState', 'No items found', '#fef2f2', '#b91c1c')}
+            ${wfArrow('M 340 246 L 340 274', 'Yes', 340, 260)}
+            ${wfBox(215, 276, 250, 44, 'Click "View Details" on Task', 'Opens Assignment Modal + Instructions')}
+            ${wfArrow('M 340 320 L 340 348')}
+            ${wfDiamond(340, 382, 105, 32, 'Status ==', '"Pending"?')}
+            ${wfArrow('M 445 382 L 495 382', 'Yes', 470, 382)}
+            ${wfBox(497, 356, 165, 52, 'Click "Mark Submitted"', 'Updates badge + Toast', '#f0fdf4', '#15803d')}
+            ${wfArrow('M 235 382 L 155 382', 'No', 195, 382)}
+            ${wfPill(30, 366, 122, 32, 'Read-Only View', '#475569')}
+          </svg>
+        `
+      },
+      {
+        id: 'wf-monitoring',
+        title: 'Workflow 4: Academic Monitoring & Preferences',
+        subtitle: 'Attendance Alerts, GPA & Grades, Announcements Modal, Profile & Settings Validation',
+        svg: `
+          <svg id="svg-wf-monitoring" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460">
+            ${ARROW_DEFS}
+            <rect width="680" height="460" fill="#ffffff"/>
+            <text x="20" y="28" font-family="${SVG_FONT}" font-size="13" font-weight="700" fill="#0f172a">Fig 4. Academic Monitoring &amp; Profile Settings Workflow</text>
+            ${wfPill(260, 46, 160, 32, 'AppShell Sidebar')}
+            ${wfArrow('M 260 62 L 110 62 L 110 100')}
+            ${wfArrow('M 340 78 L 340 100')}
+            ${wfArrow('M 420 62 L 565 62 L 565 100')}
+            ${wfBox(25, 102, 170, 56, 'Attendance Screen', 'Progress bar & status badge:\nGood / Warning / Low')}
+            ${wfBox(255, 102, 170, 56, 'Grades Screen', 'GPA Card (3.67/4.00) +\nAssessment Breakdown')}
+            ${wfBox(480, 102, 170, 56, 'Announcements', 'Click row → Read Notice\nModal with full body')}
+            ${wfArrow('M 110 158 L 110 198 L 260 198')}
+            ${wfArrow('M 340 158 L 340 198')}
+            ${wfArrow('M 565 158 L 565 198 L 420 198')}
+            ${wfBox(220, 200, 240, 46, 'Open "Profile & Settings"', 'Edit Name, Email, Dept, Sem, Alerts')}
+            ${wfArrow('M 340 246 L 340 272')}
+            ${wfDiamond(340, 308, 110, 34, 'All fields filled', '& valid email (@)?')}
+            ${wfArrow('M 230 308 L 120 308', 'No', 175, 308, true)}
+            ${wfBox(20, 284, 98, 48, 'Inline Error', 'role="alert"', '#fef2f2', '#b91c1c')}
+            ${wfArrow('M 340 342 L 340 374', 'Yes', 340, 358)}
+            ${wfBox(215, 376, 250, 44, 'Save Profile + Show Toast', 'Persists state & updates Topbar', '#f0fdf4', '#15803d')}
+          </svg>
+        `
+      }
+    ];
+
+    const wfGrid = document.getElementById('workflows-grid');
+    WORKFLOWS.forEach((wf) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h3>${wf.title}</h3>
+            <span>${wf.subtitle}</span>
+          </div>
+          <div class="controls">
+            <button class="btn" onclick="downloadSVG('svg-${wf.id}', '${wf.id}')">SVG</button>
+            <button class="btn btn-primary" onclick="downloadPNG('svg-${wf.id}', '${wf.id}')">Download PNG</button>
+          </div>
+        </div>
+        <div class="card-body">${wf.svg}</div>
+      `;
+      wfGrid.appendChild(card);
+    });
+
+    // =========================================================================
+    // TAB 2: 9 LOW-FIDELITY WIREFRAMES (1:1 WITH UniversityPortal)
+    // =========================================================================
+    function annoPin(x, y, num) {
+      return `
+        <g>
+          <circle cx="${x}" cy="${y}" r="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#ffffff">${num}</text>
+        </g>
+      `;
+    }
+
+    function shellChrome(activeLabel, bodySvg, annosSvg = '') {
+      const navLabels = ['Dashboard', 'Courses', 'Timetable', 'Attendance', 'Grades', 'Assignments', 'Announcements', 'Profile & Settings'];
+      let navHtml = '';
+      navLabels.forEach((lbl, idx) => {
+        const y = 70 + idx * 34;
+        const isAct = lbl === activeLabel;
+        navHtml += `
+          <rect x="12" y="${y}" width="146" height="28" rx="5" fill="${isAct ? '#e2e8f0' : 'transparent'}" stroke="${isAct ? '#334155' : 'transparent'}" stroke-width="1.5"/>
+          <rect x="20" y="${y + 8}" width="12" height="12" rx="2" fill="none" stroke="${isAct ? '#0f172a' : '#64748b'}" stroke-width="1.4"/>
+          <text x="38" y="${y + 18}" font-family="${SVG_FONT}" font-size="11" font-weight="${isAct ? '700' : '500'}" fill="${isAct ? '#0f172a' : '#475569'}">${lbl}</text>
+        `;
+      });
+
+      return `
+        <rect width="760" height="460" fill="#f8fafc"/>
+        <!-- Sidebar -->
+        <rect x="0" y="0" width="170" height="460" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="14" y="14" width="26" height="26" rx="5" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+        <text x="27" y="31" text-anchor="middle" font-family="${SVG_FONT}" font-size="9" font-weight="700" fill="#0f172a">UP</text>
+        <text x="48" y="25" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#0f172a">University Portal</text>
+        <text x="48" y="37" font-family="${SVG_FONT}" font-size="9" fill="#64748b">Student Edition</text>
+        <line x1="0" y1="54" x2="170" y2="54" stroke="#cbd5e1" stroke-width="1.2"/>
+        ${navHtml}
+        <line x1="0" y1="406" x2="170" y2="406" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="16" y="426" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">Amina Tariq</text>
+        <text x="16" y="440" font-family="${SVG_FONT}" font-size="9.5" fill="#64748b">2023-CS-104</text>
+        <!-- Topbar -->
+        <rect x="170" y="0" width="590" height="54" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+        <text x="190" y="32" font-family="${SVG_FONT}" font-size="14" font-weight="700" fill="#0f172a">${activeLabel}</text>
+        <text x="565" y="31" text-anchor="end" font-family="${SVG_FONT}" font-size="11" fill="#475569">Amina Tariq</text>
+        <rect x="578" y="15" width="28" height="24" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+        <text x="592" y="31" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" fill="#334155">☾</text>
+        <rect x="614" y="15" width="64" height="24" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3"/>
+        <text x="646" y="31" text-anchor="middle" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#0f172a">Logout</text>
+        <!-- Main Body -->
+        ${bodySvg}
+        <!-- Annotations Layer -->
+        <g class="anno-layer">${annosSvg}</g>
+      `;
+    }
+
+    const WIREFRAMES = [
+      {
+        id: 'wf-login',
+        title: 'Screen 1: LoginScreen.tsx',
+        subtitle: 'Centered authentication card with validation & password visibility toggle',
+        annotations: [
+          '<strong>1. Consistency & Accessibility:</strong> Top-right dark/light mode toggle available before login.',
+          '<strong>2. Error Prevention & Feedback:</strong> Required field markers (*) and inline <code>role="alert"</code> banner.',
+          '<strong>3. User Control:</strong> Show/Hide password toggle button inside input field.',
+          '<strong>4. Recognition over Recall:</strong> Demo prototype hint box with pre-filled credentials.'
+        ],
+        svg: `
+          <svg id="svg-wf-login" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">
+            <rect width="760" height="460" fill="#f8fafc"/>
+            <rect x="706" y="16" width="34" height="28" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <text x="723" y="34" text-anchor="middle" font-family="${SVG_FONT}" font-size="12" fill="#334155">☾</text>
+            <rect x="220" y="42" width="320" height="376" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+            <rect x="358" y="64" width="44" height="44" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+            <text x="380" y="90" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#0f172a">LOGO</text>
+            <text x="380" y="130" text-anchor="middle" font-family="${SVG_FONT}" font-size="16" font-weight="700" fill="#0f172a">University Portal</text>
+            <text x="380" y="148" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" fill="#64748b">Sign in with your student account</text>
+            <rect x="246" y="164" width="268" height="24" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4,3"/>
+            <text x="380" y="180" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" fill="#475569">[Inline Validation Alert Area]</text>
+            <text x="246" y="206" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#334155">Student Email or ID *</text>
+            <rect x="246" y="213" width="268" height="32" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <text x="256" y="233" font-family="${SVG_FONT}" font-size="11" fill="#64748b">amina.tariq@giki.edu.pk</text>
+            <text x="246" y="264" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#334155">Password *</text>
+            <rect x="246" y="271" width="268" height="32" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <text x="256" y="291" font-family="${SVG_FONT}" font-size="11" fill="#64748b">••••••••</text>
+            <text x="498" y="291" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" fill="#334155">👁</text>
+            <rect x="246" y="318" width="268" height="36" rx="6" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+            <text x="380" y="340" text-anchor="middle" font-family="${SVG_FONT}" font-size="12" font-weight="700" fill="#ffffff">Sign In</text>
+            <rect x="246" y="368" width="268" height="32" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="380" y="388" text-anchor="middle" font-family="${SVG_FONT}" font-size="9.5" fill="#64748b">Demo prototype: pre-filled credentials ready</text>
+            <g class="anno-layer">
+              ${annoPin(704, 24, 1)}
+              ${annoPin(235, 174, 2)}
+              ${annoPin(520, 287, 3)}
+              ${annoPin(520, 384, 4)}
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'wf-dashboard',
+        title: 'Screen 2: DashboardScreen.tsx',
+        subtitle: 'Welcome banner, 4 KPI cards, quick-action buttons, Deadlines & Announcements',
+        annotations: [
+          '<strong>1. Visibility of System Status:</strong> Persistent sidebar active state & topbar title.',
+          '<strong>2. Aesthetic & Minimalist Design:</strong> 4-column KPI summary cards at a glance.',
+          '<strong>3. Flexibility & Efficiency:</strong> One-click Quick Action shortcuts to core modules.',
+          '<strong>4. Recognition over Recall:</strong> Pending Deadlines & Recent Notices with "View all" links.'
+        ],
+        svg: `<svg id="svg-wf-dashboard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Dashboard', `
+          <rect x="190" y="72" width="550" height="60" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <text x="206" y="96" font-family="${SVG_FONT}" font-size="14" font-weight="700" fill="#0f172a">Welcome back, Amina Tariq</text>
+          <text x="206" y="116" font-family="${SVG_FONT}" font-size="10.5" fill="#64748b">Computer Science • 5th Semester • ID: 2023-CS-104</text>
+          ${[
+            ['Enrolled Courses', '4'],
+            ['Avg Attendance', '84%'],
+            ['Pending Tasks', '2'],
+            ['Current GPA', '3.67']
+          ].map((k, i) => `
+            <rect x="${190 + i * 140}" y="144" width="130" height="62" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <text x="${202 + i * 140}" y="165" font-family="${SVG_FONT}" font-size="10" fill="#64748b">${k[0]}</text>
+            <text x="${202 + i * 140}" y="191" font-family="${SVG_FONT}" font-size="17" font-weight="700" fill="#0f172a">${k[1]}</text>
+          `).join('')}
+          ${['View Timetable', 'Check Attendance', 'Assignments', 'My Courses'].map((b, i) => `
+            <rect x="${190 + i * 136}" y="218" width="126" height="30" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+            <text x="${253 + i * 136}" y="237" text-anchor="middle" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">${b}</text>
+          `).join('')}
+          <rect x="190" y="262" width="268" height="178" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <text x="204" y="284" font-family="${SVG_FONT}" font-size="12" font-weight="700" fill="#0f172a">Upcoming Deadlines</text>
+          <text x="444" y="284" text-anchor="end" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#1d4ed8">View all</text>
+          <line x1="190" y1="296" x2="458" y2="296" stroke="#cbd5e1"/>
+          <text x="204" y="320" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#334155">Heuristic Evaluation Report</text>
+          <text x="204" y="335" font-family="${SVG_FONT}" font-size="9.5" fill="#64748b">CS372 • Due Dec 14</text>
+          <rect x="394" y="314" width="52" height="18" rx="9" fill="#f1f5f9" stroke="#64748b"/><text x="420" y="326" text-anchor="middle" font-family="${SVG_FONT}" font-size="9" font-weight="700" fill="#334155">Pending</text>
+          <line x1="190" y1="350" x2="458" y2="350" stroke="#e2e8f0"/>
+          <text x="204" y="374" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#334155">ER Diagram &amp; Normalization</text>
+          <text x="204" y="389" font-family="${SVG_FONT}" font-size="9.5" fill="#64748b">CS341 • Due Dec 16</text>
+          <rect x="394" y="368" width="52" height="18" rx="9" fill="#f1f5f9" stroke="#64748b"/><text x="420" y="380" text-anchor="middle" font-family="${SVG_FONT}" font-size="9" font-weight="700" fill="#334155">Pending</text>
+          <rect x="472" y="262" width="268" height="178" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <text x="486" y="284" font-family="${SVG_FONT}" font-size="12" font-weight="700" fill="#0f172a">Recent Announcements</text>
+          <text x="726" y="284" text-anchor="end" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#1d4ed8">View all</text>
+          <line x1="472" y1="296" x2="740" y2="296" stroke="#cbd5e1"/>
+          <text x="486" y="320" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#334155">Final Exam Schedule Published</text>
+          <text x="486" y="335" font-family="${SVG_FONT}" font-size="9.5" fill="#64748b">Dec 10, 2026</text>
+          <line x1="472" y1="350" x2="740" y2="350" stroke="#e2e8f0"/>
+          <text x="486" y="374" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#334155">HCI Project Demo Guidelines</text>
+          <text x="486" y="389" font-family="${SVG_FONT}" font-size="9.5" fill="#64748b">Dec 08, 2026</text>
+        `, `${annoPin(160, 84, 1)}${annoPin(318, 144, 2)}${annoPin(320, 218, 3)}${annoPin(456, 266, 4)}`)}</svg>`
+      },
+      {
+        id: 'wf-courses',
+        title: 'Screen 3: CoursesScreen.tsx',
+        subtitle: '2-column course cards with "View Details" modal for syllabus & resources',
+        annotations: [
+          '<strong>1. Visual Hierarchy:</strong> Course code badge & credit count clearly separated at card top.',
+          '<strong>2. Progressive Disclosure:</strong> Full description, instructor email, and resources live inside a clean Modal.'
+        ],
+        svg: `<svg id="svg-wf-courses" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Courses', `
+          ${[
+            ['CS372', '3 Credits', 'Human Computer Interaction', 'Dr. Salman Ashraf', 'Mon, Wed 10:00 AM', 190, 74],
+            ['CS341', '3 Credits', 'Database Management Systems', 'Prof. Nadia Khan', 'Tue, Thu 11:30 AM', 472, 74],
+            ['CS312', '4 Credits', 'Operating Systems', 'Dr. Tariq Mehmood', 'Mon, Fri 02:00 PM', 190, 250],
+            ['CS355', '3 Credits', 'Software Engineering', 'Ms. Sara Ali', 'Wed, Fri 09:00 AM', 472, 250]
+          ].map((c) => `
+            <rect x="${c[5]}" y="${c[6]}" width="268" height="162" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <rect x="${c[5] + 16}" y="${c[6] + 16}" width="54" height="20" rx="10" fill="#e2e8f0" stroke="#475569"/>
+            <text x="${c[5] + 43}" y="${c[6] + 30}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#0f172a">${c[0]}</text>
+            <text x="${c[5] + 252}" y="${c[6] + 30}" text-anchor="end" font-family="${SVG_FONT}" font-size="10" fill="#64748b">${c[1]}</text>
+            <text x="${c[5] + 16}" y="${c[6] + 58}" font-family="${SVG_FONT}" font-size="12.5" font-weight="700" fill="#0f172a">${c[2]}</text>
+            <text x="${c[5] + 16}" y="${c[6] + 78}" font-family="${SVG_FONT}" font-size="10.5" fill="#475569">Instructor: ${c[3]}</text>
+            <text x="${c[5] + 16}" y="${c[6] + 95}" font-family="${SVG_FONT}" font-size="10" fill="#64748b">${c[4]}</text>
+            <rect x="${c[5] + 16}" y="${c[6] + 116}" width="96" height="28" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+            <text x="${c[5] + 64}" y="${c[6] + 134}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#0f172a">View Details</text>
+          `).join('')}
+        `, `${annoPin(244, 90, 1)}${annoPin(288, 204, 2)}`)}</svg>`
+      },
+      {
+        id: 'wf-timetable',
+        title: 'Screen 4: TimetableScreen.tsx',
+        subtitle: 'Day filter pills (All, Mon–Fri) + structured weekly schedule table',
+        annotations: [
+          '<strong>1. Match Between System & Real World:</strong> Familiar Mon–Fri day filter pills.',
+          '<strong>2. Scannability:</strong> Clean tabular layout with Day, Time, Course, and Room columns.'
+        ],
+        svg: `<svg id="svg-wf-timetable" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Timetable', `
+          ${['All', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => `
+            <rect x="${190 + i * 62}" y="74" width="54" height="28" rx="6" fill="${i === 0 ? '#1e293b' : '#ffffff'}" stroke="#475569" stroke-width="1.4"/>
+            <text x="${217 + i * 62}" y="92" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="${i === 0 ? '#ffffff' : '#334155'}">${d}</text>
+          `).join('')}
+          <rect x="190" y="116" width="550" height="310" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <rect x="190" y="116" width="550" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="208" y="138" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">DAY</text>
+          <text x="275" y="138" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">TIME</text>
+          <text x="410" y="138" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">COURSE</text>
+          <text x="650" y="138" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">ROOM</text>
+          ${[
+            ['Mon', '10:00 - 11:30', 'CS372 — Human Computer Interaction', 'LH-3'],
+            ['Mon', '02:00 - 03:30', 'CS312 — Operating Systems', 'Lab-2'],
+            ['Tue', '11:30 - 01:00', 'CS341 — Database Systems', 'LH-1'],
+            ['Wed', '09:00 - 10:30', 'CS355 — Software Engineering', 'LH-4'],
+            ['Thu', '11:30 - 01:00', 'CS341 — Database Systems', 'LH-1']
+          ].map((r, i) => `
+            <line x1="190" y1="${194 + i * 44}" x2="740" y2="${194 + i * 44}" stroke="#e2e8f0"/>
+            <text x="208" y="${178 + i * 44}" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#0f172a">${r[0]}</text>
+            <text x="275" y="${178 + i * 44}" font-family="${SVG_FONT}" font-size="11" fill="#475569">${r[1]}</text>
+            <text x="410" y="${178 + i * 44}" font-family="${SVG_FONT}" font-size="11" fill="#0f172a">${r[2]}</text>
+            <text x="650" y="${178 + i * 44}" font-family="${SVG_FONT}" font-size="11" fill="#475569">${r[3]}</text>
+          `).join('')}
+        `, `${annoPin(244, 74, 1)}${annoPin(410, 122, 2)}`)}</svg>`
+      },
+      {
+        id: 'wf-attendance',
+        title: 'Screen 5: AttendanceScreen.tsx',
+        subtitle: 'Course attendance table with visual progress bars & Good/Warning/Low status badges',
+        annotations: [
+          '<strong>1. Visual Feedback:</strong> Horizontal progress bar pairs percentage with visual fill.',
+          '<strong>2. Redundant Coding:</strong> Status badges (Good / Warning / Low) use both text and dot indicators for colorblind accessibility.'
+        ],
+        svg: `<svg id="svg-wf-attendance" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Attendance', `
+          <rect x="190" y="74" width="550" height="310" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <rect x="190" y="74" width="550" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="208" y="96" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">COURSE</text>
+          <text x="420" y="96" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">ATTENDED</text>
+          <text x="495" y="96" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">TOTAL</text>
+          <text x="555" y="96" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">PERCENTAGE</text>
+          <text x="675" y="96" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#475569">STATUS</text>
+          ${[
+            ['CS372 — HCI & UI Graphics', '22', '24', 92, 'Good'],
+            ['CS341 — Database Systems', '19', '24', 79, 'Warning'],
+            ['CS312 — Operating Systems', '20', '22', 91, 'Good'],
+            ['CS355 — Software Engineering', '16', '22', 73, 'Low']
+          ].map((r, i) => `
+            <line x1="190" y1="${156 + i * 50}" x2="740" y2="${156 + i * 50}" stroke="#e2e8f0"/>
+            <text x="208" y="${138 + i * 50}" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#0f172a">${r[0]}</text>
+            <text x="435" y="${138 + i * 50}" font-family="${SVG_FONT}" font-size="11" fill="#334155">${r[1]}</text>
+            <text x="505" y="${138 + i * 50}" font-family="${SVG_FONT}" font-size="11" fill="#334155">${r[2]}</text>
+            <rect x="555" y="${130 + i * 50}" width="64" height="8" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+            <rect x="555" y="${130 + i * 50}" width="${Math.round(64 * r[3] / 100)}" height="8" rx="4" fill="#334155"/>
+            <text x="626" y="${138 + i * 50}" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#0f172a">${r[3]}%</text>
+            <rect x="668" y="${124 + i * 50}" width="58" height="20" rx="10" fill="#f1f5f9" stroke="#475569"/>
+            <text x="697" y="${138 + i * 50}" text-anchor="middle" font-family="${SVG_FONT}" font-size="9.5" font-weight="700" fill="#0f172a">• ${r[4]}</text>
+          `).join('')}
+        `, `${annoPin(590, 126, 1)}${annoPin(724, 126, 2)}`)}</svg>`
+      },
+      {
+        id: 'wf-grades',
+        title: 'Screen 6: GradesScreen.tsx',
+        subtitle: 'Semester GPA summary banner + detailed assessment grades table',
+        annotations: [
+          '<strong>1. Summary First:</strong> Current Semester GPA (3.67 / 4.00) and Standing badge highlighted at top.',
+          '<strong>2. Consistency:</strong> Mirrors the same table grid pattern used in Timetable and Attendance.'
+        ],
+        svg: `<svg id="svg-wf-grades" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Grades', `
+          <rect x="190" y="74" width="550" height="64" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <text x="208" y="96" font-family="${SVG_FONT}" font-size="10.5" fill="#64748b">Current Semester GPA</text>
+          <text x="208" y="122" font-family="${SVG_FONT}" font-size="18" font-weight="700" fill="#0f172a">3.67 / 4.00</text>
+          <rect x="572" y="94" width="150" height="24" rx="12" fill="#f1f5f9" stroke="#334155"/>
+          <text x="647" y="110" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#0f172a">Good Academic Standing</text>
+          <rect x="190" y="154" width="550" height="270" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <rect x="190" y="154" width="550" height="36" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="208" y="176" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#475569">COURSE</text>
+          <text x="385" y="176" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#475569">ASSESSMENT</text>
+          <text x="505" y="176" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#475569">OBTAINED</text>
+          <text x="575" y="176" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#475569">TOTAL</text>
+          <text x="630" y="176" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#475569">PCT</text>
+          <text x="685" y="176" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#475569">GRADE</text>
+          ${[
+            ['CS372 — HCI', 'Midterm Exam', '44', '50', '88%', 'A'],
+            ['CS341 — Databases', 'Quiz 1 & 2', '17', '20', '85%', 'A-'],
+            ['CS312 — OS', 'Lab Project', '27', '30', '90%', 'A'],
+            ['CS355 — SE', 'Midterm Exam', '39', '50', '78%', 'B+']
+          ].map((r, i) => `
+            <line x1="190" y1="${234 + i * 46}" x2="740" y2="${234 + i * 46}" stroke="#e2e8f0"/>
+            <text x="208" y="${218 + i * 46}" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#0f172a">${r[0]}</text>
+            <text x="385" y="${218 + i * 46}" font-family="${SVG_FONT}" font-size="11" fill="#475569">${r[1]}</text>
+            <text x="520" y="${218 + i * 46}" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#0f172a">${r[2]}</text>
+            <text x="585" y="${218 + i * 46}" font-family="${SVG_FONT}" font-size="11" fill="#475569">${r[3]}</text>
+            <text x="630" y="${218 + i * 46}" font-family="${SVG_FONT}" font-size="11" fill="#334155">${r[4]}</text>
+            <rect x="682" y="${204 + i * 46}" width="36" height="20" rx="10" fill="#e2e8f0" stroke="#475569"/>
+            <text x="700" y="${218 + i * 46}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10" font-weight="700" fill="#0f172a">${r[5]}</text>
+          `).join('')}
+        `, `${annoPin(295, 86, 1)}${annoPin(440, 160, 2)}`)}</svg>`
+      },
+      {
+        id: 'wf-assignments',
+        title: 'Screen 7: AssignmentsScreen.tsx',
+        subtitle: 'Status filter pills + task list + Submission Modal ("Mark as Submitted")',
+        annotations: [
+          '<strong>1. Efficient Filtering:</strong> Filter pills (All, Pending, Submitted, Graded) with active state.',
+          '<strong>2. Clear Call-to-Action:</strong> "View Details" opens instructions modal with "Mark as Submitted" action.'
+        ],
+        svg: `<svg id="svg-wf-assignments" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Assignments', `
+          ${['All', 'Pending', 'Submitted', 'Graded'].map((f, i) => `
+            <rect x="${190 + i * 86}" y="74" width="78" height="28" rx="6" fill="${i === 0 ? '#1e293b' : '#ffffff'}" stroke="#475569" stroke-width="1.4"/>
+            <text x="${229 + i * 86}" y="92" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="${i === 0 ? '#ffffff' : '#334155'}">${f}</text>
+          `).join('')}
+          <rect x="190" y="116" width="550" height="280" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          ${[
+            ['CS372', 'Pending', 'Heuristic Evaluation & Usability Report', 'Due: Dec 14, 2026'],
+            ['CS341', 'Pending', 'ER Diagram & 3NF Normalization', 'Due: Dec 16, 2026'],
+            ['CS312', 'Submitted', 'POSIX Threads Producer-Consumer Lab', 'Due: Dec 05, 2026'],
+            ['CS355', 'Graded', 'SRS & Use Case Modeling Document', 'Due: Nov 28, 2026']
+          ].map((a, i) => `
+            <line x1="190" y1="${184 + i * 68}" x2="740" y2="${184 + i * 68}" stroke="#e2e8f0"/>
+            <text x="208" y="${138 + i * 68}" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#1d4ed8">${a[0]}</text>
+            <rect x="254" y="${125 + i * 68}" width="64" height="17" rx="8.5" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="286" y="${137 + i * 68}" text-anchor="middle" font-family="${SVG_FONT}" font-size="9" font-weight="700" fill="#334155">${a[1]}</text>
+            <text x="208" y="${156 + i * 68}" font-family="${SVG_FONT}" font-size="12" font-weight="700" fill="#0f172a">${a[2]}</text>
+            <text x="208" y="${171 + i * 68}" font-family="${SVG_FONT}" font-size="10" fill="#64748b">${a[3]}</text>
+            <rect x="630" y="${138 + i * 68}" width="92" height="28" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.3"/>
+            <text x="676" y="${156 + i * 68}" text-anchor="middle" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#0f172a">View Details</text>
+          `).join('')}
+        `, `${annoPin(268, 74, 1)}${annoPin(718, 140, 2)}`)}</svg>`
+      },
+      {
+        id: 'wf-announcements',
+        title: 'Screen 8: AnnouncementsScreen.tsx',
+        subtitle: 'Full-width clickable notice rows opening a clean Notice Reader Modal',
+        annotations: [
+          '<strong>1. Fitts’s Law:</strong> Entire notice row is a large clickable target, not just the small "Read Notice" text.',
+          '<strong>2. Categorization:</strong> Category badge + date metadata scannable above each headline.'
+        ],
+        svg: `<svg id="svg-wf-announcements" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Announcements', `
+          <rect x="190" y="74" width="550" height="300" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          ${[
+            ['Academic', 'Dec 10, 2026', 'Fall 2026 Final Examination Schedule Published'],
+            ['Course', 'Dec 08, 2026', 'CS372 HCI Project Viva & Demonstration Guidelines'],
+            ['Campus', 'Dec 04, 2026', 'Winter Break Library & Lab Operating Hours'],
+            ['General', 'Nov 29, 2026', 'Student Portal Scheduled Maintenance Window']
+          ].map((n, i) => `
+            <line x1="190" y1="${148 + i * 74}" x2="740" y2="${148 + i * 74}" stroke="#e2e8f0"/>
+            <rect x="208" y="${90 + i * 74}" width="64" height="18" rx="9" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="240" y="${103 + i * 74}" text-anchor="middle" font-family="${SVG_FONT}" font-size="9.5" font-weight="700" fill="#334155">${n[0]}</text>
+            <text x="282" y="${103 + i * 74}" font-family="${SVG_FONT}" font-size="10" fill="#64748b">${n[1]}</text>
+            <text x="208" y="${126 + i * 74}" font-family="${SVG_FONT}" font-size="12.5" font-weight="700" fill="#0f172a">${n[2]}</text>
+            <text x="720" y="${116 + i * 74}" text-anchor="end" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#1d4ed8">Read Notice</text>
+          `).join('')}
+        `, `${annoPin(720, 96, 1)}${annoPin(240, 88, 2)}`)}</svg>`
+      },
+      {
+        id: 'wf-settings',
+        title: 'Screen 9: SettingsScreen.tsx',
+        subtitle: 'Profile & Preferences form with disabled Student ID, validation & alert checkboxes',
+        annotations: [
+          '<strong>1. Constraint / Error Prevention:</strong> Student ID field is visibly disabled (grayed) to prevent accidental edits.',
+          '<strong>2. Clear Feedback:</strong> Inline validation banner + confirmation toast on "Save Changes".'
+        ],
+        svg: `<svg id="svg-wf-settings" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" width="760" height="460">${shellChrome('Profile & Settings', `
+          <rect x="190" y="72" width="550" height="368" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+          <text x="210" y="96" font-family="${SVG_FONT}" font-size="13" font-weight="700" fill="#0f172a">Profile &amp; Preferences</text>
+          <text x="210" y="112" font-family="${SVG_FONT}" font-size="10.5" fill="#64748b">Manage your student information and alerts</text>
+          <line x1="190" y1="124" x2="740" y2="124" stroke="#cbd5e1"/>
+          <text x="210" y="146" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">Student ID (Read-only)</text>
+          <rect x="210" y="152" width="380" height="28" rx="5" fill="#e2e8f0" stroke="#94a3b8"/>
+          <text x="220" y="170" font-family="${SVG_FONT}" font-size="11" fill="#64748b">2023-CS-104</text>
+          <text x="210" y="198" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">Full Name *</text>
+          <rect x="210" y="204" width="380" height="28" rx="5" fill="#ffffff" stroke="#475569"/>
+          <text x="220" y="222" font-family="${SVG_FONT}" font-size="11" fill="#0f172a">Amina Tariq</text>
+          <text x="210" y="250" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">Email *</text>
+          <rect x="210" y="256" width="380" height="28" rx="5" fill="#ffffff" stroke="#475569"/>
+          <text x="220" y="274" font-family="${SVG_FONT}" font-size="11" fill="#0f172a">amina.tariq@giki.edu.pk</text>
+          <text x="210" y="302" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">Department *</text>
+          <rect x="210" y="308" width="182" height="28" rx="5" fill="#ffffff" stroke="#475569"/>
+          <text x="220" y="326" font-family="${SVG_FONT}" font-size="11" fill="#0f172a">Computer Science</text>
+          <text x="408" y="302" font-family="${SVG_FONT}" font-size="10.5" font-weight="700" fill="#334155">Semester *</text>
+          <rect x="408" y="308" width="182" height="28" rx="5" fill="#ffffff" stroke="#475569"/>
+          <text x="418" y="326" font-family="${SVG_FONT}" font-size="11" fill="#0f172a">5th Semester</text>
+          <rect x="210" y="350" width="14" height="14" rx="3" fill="#1e293b"/>
+          <text x="232" y="361" font-family="${SVG_FONT}" font-size="10.5" fill="#334155">Receive announcement email alerts</text>
+          <rect x="210" y="372" width="14" height="14" rx="3" fill="#1e293b"/>
+          <text x="232" y="383" font-family="${SVG_FONT}" font-size="10.5" fill="#334155">Receive assignment deadline reminders</text>
+          <rect x="210" y="398" width="116" height="30" rx="6" fill="#1e293b"/>
+          <text x="268" y="417" text-anchor="middle" font-family="${SVG_FONT}" font-size="11" font-weight="700" fill="#ffffff">Save Changes</text>
+        `, `${annoPin(590, 166, 1)}${annoPin(326, 413, 2)}`)}</svg>`
+      }
+    ];
+
+    const wireGrid = document.getElementById('wireframes-grid');
+    WIREFRAMES.forEach((wf) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <h3>${wf.title}</h3>
+            <span>${wf.subtitle}</span>
+          </div>
+          <div class="controls">
+            <button class="btn" onclick="downloadSVG('svg-${wf.id}', '${wf.id}')">SVG</button>
+            <button class="btn btn-primary" onclick="downloadPNG('svg-${wf.id}', '${wf.id}')">Download PNG</button>
+          </div>
+        </div>
+        <div class="card-body">${wf.svg}</div>
+        <div class="annotations-list">
+          <strong>Applied HCI Principles:</strong>
+          <ul>${wf.annotations.map((a) => `<li>${a}</li>`).join('')}</ul>
+        </div>
+      `;
+      wireGrid.appendChild(card);
+    });
+
+    document.getElementById('toggle-annotations').addEventListener('change', (e) => {
+      wireGrid.classList.toggle('show-annotations', e.target.checked);
+    });
+
+    // =========================================================================
+    // TAB 3: INTERACTIVE LOW-FIDELITY WIREFRAME PROTOTYPE
+    // =========================================================================
+    const protoState = {
+      loggedIn: false,
+      route: 'dashboard',
+      darkMode: false,
+      dayFilter: 'All',
+      assignFilter: 'all',
+      loginError: '',
+      settingsError: '',
+      profile: {
+        name: 'Amina Tariq',
+        id: '2023-CS-104',
+        email: 'amina.tariq@giki.edu.pk',
+        department: 'Computer Science',
+        semester: '5th Semester',
+        emailAlerts: true,
+        deadlineReminders: true,
+      },
+      courses: [
+        { code: 'CS372', credits: 3, title: 'Human Computer Interaction', instructor: 'Dr. Salman Ashraf', schedule: 'Mon, Wed 10:00 AM', email: 'salman@giki.edu.pk', desc: 'Principles of HCI, user workflows, wireframing, usability testing, and UI graphics.', resources: ['Week 6 - Interaction Design Basics.pdf', 'Week 8 - Design Rules.pdf'] },
+        { code: 'CS341', credits: 3, title: 'Database Management Systems', instructor: 'Prof. Nadia Khan', schedule: 'Tue, Thu 11:30 AM', email: 'nadia@giki.edu.pk', desc: 'Relational modeling, SQL, normalization, indexing, and transaction management.', resources: ['ER Modeling Guide.pdf', 'SQL Practice Sheet.pdf'] },
+        { code: 'CS312', credits: 4, title: 'Operating Systems', instructor: 'Dr. Tariq Mehmood', schedule: 'Mon, Fri 02:00 PM', email: 'tariq@giki.edu.pk', desc: 'Processes, threads, CPU scheduling, synchronization, and virtual memory.', resources: ['POSIX Threads Lab Manual.pdf'] },
+        { code: 'CS355', credits: 3, title: 'Software Engineering', instructor: 'Ms. Sara Ali', schedule: 'Wed, Fri 09:00 AM', email: 'sara@giki.edu.pk', desc: 'SDLC, agile methods, requirements engineering, architecture, and testing.', resources: ['IEEE SRS Template.docx'] }
+      ],
+      timetable: [
+        { day: 'Mon', time: '10:00 - 11:30', code: 'CS372', title: 'Human Computer Interaction', room: 'LH-3' },
+        { day: 'Mon', time: '02:00 - 03:30', code: 'CS312', title: 'Operating Systems', room: 'Lab-2' },
+        { day: 'Tue', time: '11:30 - 01:00', code: 'CS341', title: 'Database Management Systems', room: 'LH-1' },
+        { day: 'Wed', time: '10:00 - 11:30', code: 'CS372', title: 'Human Computer Interaction', room: 'LH-3' },
+        { day: 'Thu', time: '11:30 - 01:00', code: 'CS341', title: 'Database Management Systems', room: 'LH-1' },
+        { day: 'Fri', time: '09:00 - 10:30', code: 'CS355', title: 'Software Engineering', room: 'LH-4' },
+      ],
+      attendance: [
+        { code: 'CS372', title: 'Human Computer Interaction', attended: 22, total: 24 },
+        { code: 'CS341', title: 'Database Management Systems', attended: 19, total: 24 },
+        { code: 'CS312', title: 'Operating Systems', attended: 20, total: 22 },
+        { code: 'CS355', title: 'Software Engineering', attended: 16, total: 22 },
+      ],
+      grades: [
+        { code: 'CS372', title: 'HCI', assessment: 'Midterm Exam', obtained: 44, total: 50, grade: 'A' },
+        { code: 'CS341', title: 'Databases', assessment: 'Quiz 1 & 2', obtained: 17, total: 20, grade: 'A-' },
+        { code: 'CS312', title: 'Operating Systems', assessment: 'Lab Project', obtained: 27, total: 30, grade: 'A' },
+        { code: 'CS355', title: 'Software Eng.', assessment: 'Midterm Exam', obtained: 39, total: 50, grade: 'B+' },
+      ],
+      assignments: [
+        { id: 'a1', code: 'CS372', title: 'Heuristic Evaluation & Usability Report', due: 'Dec 14, 2026', status: 'pending', instructions: 'Conduct usability testing with 3–5 users and document identified issues and improvements.' },
+        { id: 'a2', code: 'CS341', title: 'ER Diagram & 3NF Normalization', due: 'Dec 16, 2026', status: 'pending', instructions: 'Submit normalized schema up to BCNF with foreign key constraints.' },
+        { id: 'a3', code: 'CS312', title: 'POSIX Threads Producer-Consumer Lab', due: 'Dec 05, 2026', status: 'submitted', instructions: 'Implement bounded buffer using mutexes and condition variables.' },
+        { id: 'a4', code: 'CS355', title: 'SRS & Use Case Modeling Document', due: 'Nov 28, 2026', status: 'graded', instructions: 'Prepare IEEE 830 SRS document with use case diagrams.' },
+      ],
+      announcements: [
+        { id: 'n1', category: 'Academic', date: 'Dec 10, 2026', title: 'Fall 2026 Final Examination Schedule Published', body: 'Final examinations will commence from Dec 21, 2026. Please verify your seating plan on the notice board.' },
+        { id: 'n2', category: 'Course', date: 'Dec 08, 2026', title: 'CS372 HCI Project Viva & Demonstration Guidelines', body: 'Each group will demonstrate their working interactive prototype and explain applied HCI principles.' },
+        { id: 'n3', category: 'Campus', date: 'Dec 04, 2026', title: 'Winter Break Library & Lab Operating Hours', body: 'Central Library will remain open from 9:00 AM to 5:00 PM during the semester break.' },
+      ],
+      modal: null,
+      toast: '',
+    };
+
+    const viewport = document.getElementById('proto-viewport');
+    const urlBar = document.getElementById('proto-url');
+    const stateBadge = document.getElementById('proto-state-badge');
+
+    document.getElementById('toggle-hotspots').addEventListener('change', (e) => {
+      viewport.classList.toggle('show-hotspots', e.target.checked);
+    });
+
+    document.getElementById('btn-reset-proto').addEventListener('click', () => {
+      protoState.loggedIn = false;
+      protoState.route = 'dashboard';
+      protoState.darkMode = false;
+      protoState.dayFilter = 'All';
+      protoState.assignFilter = 'all';
+      protoState.loginError = '';
+      protoState.settingsError = '';
+      protoState.modal = null;
+      protoState.assignments[0].status = 'pending';
+      protoState.assignments[1].status = 'pending';
+      renderProto();
+    });
+
+    function showProtoToast(msg) {
+      protoState.toast = msg;
+      renderProto();
+      setTimeout(() => {
+        protoState.toast = '';
+        const t = document.getElementById('proto-toast');
+        if (t) t.classList.remove('show');
+      }, 2600);
+    }
+
+    function renderProto() {
+      viewport.classList.toggle('dark-wire', protoState.darkMode);
+
+      if (!protoState.loggedIn) {
+        urlBar.textContent = 'wireframe://university-portal/login';
+        stateBadge.textContent = 'Screen: LoginScreen';
+        viewport.innerHTML = `
+          <div class="w-login-wrap">
+            <button data-hotspot class="w-btn" style="position:absolute; top:16px; right:16px;" onclick="toggleProtoDark()">
+              ${protoState.darkMode ? '☀ Light' : '☾ Dark'}
+            </button>
+            <div class="w-box" style="width:100%; max-width:390px; padding:26px;">
+              <div style="text-align:center; margin-bottom:16px;">
+                <div class="w-logo-stub" style="width:44px; height:44px; margin:0 auto 10px; font-size:13px;">UP</div>
+                <div style="font-size:18px; font-weight:800;">University Portal</div>
+                <div class="w-muted">Sign in with your student account</div>
+              </div>
+              ${protoState.loginError ? `<div class="w-alert" role="alert">⚠ ${protoState.loginError}</div>` : ''}
+              <div style="margin-bottom:12px;">
+                <label style="font-size:12px; font-weight:700;">Student Email or ID *</label>
+                <input id="p-login-email" class="w-input" value="amina.tariq@giki.edu.pk" />
+              </div>
+              <div style="margin-bottom:16px;">
+                <label style="font-size:12px; font-weight:700;">Password *</label>
+                <input id="p-login-pass" type="password" class="w-input" value="demo1234" />
+              </div>
+              <button data-hotspot class="w-btn w-btn-solid" style="width:100%; padding:10px;" onclick="handleProtoLogin()">Sign In</button>
+              <div class="w-dashed w-muted" style="margin-top:14px; text-align:center; font-size:11px;">
+                Wireframe Tip: Clear email or enter &lt;4 char password to test validation error feedback.
+              </div>
+            </div>
+          </div>
+          ${protoToastHtml()}
+        `;
+        return;
+      }
+
+      const NAV = [
+        ['dashboard', 'Dashboard'],
+        ['courses', 'Courses'],
+        ['timetable', 'Timetable'],
+        ['attendance', 'Attendance'],
+        ['grades', 'Grades'],
+        ['assignments', 'Assignments'],
+        ['announcements', 'Announcements'],
+        ['settings', 'Profile & Settings'],
+      ];
+      const activeTitle = (NAV.find((n) => n[0] === protoState.route) || ['', 'Dashboard'])[1];
+      urlBar.textContent = 'wireframe://university-portal/' + protoState.route;
+      stateBadge.textContent = 'Screen: ' + activeTitle;
+
+      viewport.innerHTML = `
+        <div class="w-app">
+          <aside class="w-sidebar">
+            <div class="w-sidebar-head">
+              <div class="w-logo-stub">UP</div>
+              <div>
+                <div style="font-size:12px; font-weight:800;">University Portal</div>
+                <div class="w-muted" style="font-size:10px;">Student Edition</div>
+              </div>
+            </div>
+            <nav class="w-nav">
+              ${NAV.map(([id, label]) => `
+                <button data-hotspot class="w-nav-item ${protoState.route === id ? 'active' : ''}" onclick="navProto('${id}')">
+                  <span class="w-nav-icon"></span>
+                  <span>${label}</span>
+                </button>
+              `).join('')}
+            </nav>
+            <div class="w-sidebar-foot">
+              <div style="font-weight:700;">${protoState.profile.name}</div>
+              <div class="w-muted">${protoState.profile.id}</div>
+            </div>
+          </aside>
+          <div class="w-main-col">
+            <header class="w-topbar">
+              <div style="font-size:16px; font-weight:800;">${activeTitle}</div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="w-muted" style="font-weight:600;">${protoState.profile.name}</span>
+                <button data-hotspot class="w-btn" onclick="toggleProtoDark()">${protoState.darkMode ? '☀' : '☾'}</button>
+                <button data-hotspot class="w-btn" onclick="logoutProto()">Logout</button>
+              </div>
+            </header>
+            <main class="w-content">${renderProtoScreen()}</main>
+          </div>
+        </div>
+        ${renderProtoModal()}
+        ${protoToastHtml()}
+      `;
+    }
+
+    function protoToastHtml() {
+      return `<div id="proto-toast" class="w-toast ${protoState.toast ? 'show' : ''}">${protoState.toast}</div>`;
+    }
+
+    function renderProtoScreen() {
+      const r = protoState.route;
+      if (r === 'dashboard') {
+        const pending = protoState.assignments.filter((a) => a.status === 'pending');
+        const attPct = Math.round(protoState.attendance.reduce((s, x) => s + x.attended, 0) / protoState.attendance.reduce((s, x) => s + x.total, 0) * 100);
+        return `
+          <div class="w-box">
+            <div style="font-size:17px; font-weight:800;">Welcome back, ${protoState.profile.name}</div>
+            <div class="w-muted">${protoState.profile.department} • ${protoState.profile.semester} • ID: ${protoState.profile.id}</div>
+          </div>
+          <div class="w-kpi-grid">
+            <div class="w-box"><div class="w-muted">Enrolled Courses</div><div style="font-size:20px; font-weight:800;">${protoState.courses.length}</div></div>
+            <div class="w-box"><div class="w-muted">Average Attendance</div><div style="font-size:20px; font-weight:800;">${attPct}%</div></div>
+            <div class="w-box"><div class="w-muted">Pending Assignments</div><div style="font-size:20px; font-weight:800;">${pending.length}</div></div>
+            <div class="w-box"><div class="w-muted">Current GPA</div><div style="font-size:20px; font-weight:800;">3.67</div></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button data-hotspot class="w-btn" onclick="navProto('timetable')">View Timetable</button>
+            <button data-hotspot class="w-btn" onclick="navProto('attendance')">Check Attendance</button>
+            <button data-hotspot class="w-btn" onclick="navProto('assignments')">Assignments</button>
+            <button data-hotspot class="w-btn" onclick="navProto('courses')">My Courses</button>
+          </div>
+          <div class="w-grid-2">
+            <div class="w-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Upcoming Deadlines</strong>
+                <button data-hotspot class="w-btn" style="padding:3px 8px;" onclick="navProto('assignments')">View all</button>
+              </div>
+              ${pending.length ? pending.map((a) => `
+                <div style="display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid #cbd5e1;">
+                  <div><div style="font-size:12px; font-weight:700;">${a.title}</div><div class="w-muted">${a.code} • Due ${a.due}</div></div>
+                  <span class="w-badge">Pending</span>
+                </div>
+              `).join('') : '<div class="w-muted">No pending assignments!</div>'}
+            </div>
+            <div class="w-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <strong>Recent Announcements</strong>
+                <button data-hotspot class="w-btn" style="padding:3px 8px;" onclick="navProto('announcements')">View all</button>
+              </div>
+              ${protoState.announcements.map((n) => `
+                <div style="display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid #cbd5e1;">
+                  <div><div style="font-size:12px; font-weight:700;">${n.title}</div><div class="w-muted">${n.date}</div></div>
+                  <span class="w-badge">${n.category}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (r === 'courses') {
+        return `
+          <div class="w-grid-2" style="margin-top:0;">
+            ${protoState.courses.map((c) => `
+              <div class="w-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="w-badge">${c.code}</span>
+                    <span class="w-muted">${c.credits} Credits</span>
+                  </div>
+                  <div style="font-size:14px; font-weight:800; margin-top:8px;">${c.title}</div>
+                  <div class="w-muted" style="margin-top:4px;">Instructor: ${c.instructor}</div>
+                  <div class="w-muted">${c.schedule}</div>
+                </div>
+                <div>
+                  <button data-hotspot class="w-btn" onclick="openCourseModal('${c.code}')">View Details</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (r === 'timetable') {
+        const rows = protoState.dayFilter === 'All' ? protoState.timetable : protoState.timetable.filter((t) => t.day === protoState.dayFilter);
+        return `
+          <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+            ${['All', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d) => `
+              <button data-hotspot class="w-btn ${protoState.dayFilter === d ? 'w-btn-solid' : ''}" onclick="setDayFilter('${d}')">${d}</button>
+            `).join('')}
+          </div>
+          <div class="w-box" style="padding:0; overflow:hidden;">
+            <table class="w-table">
+              <thead><tr><th>Day</th><th>Time</th><th>Course</th><th>Room</th></tr></thead>
+              <tbody>
+                ${rows.map((row) => `
+                  <tr><td><strong>${row.day}</strong></td><td>${row.time}</td><td><strong>${row.code}</strong> — ${row.title}</td><td>${row.room}</td></tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (r === 'attendance') {
+        return `
+          <div class="w-box" style="padding:0; overflow:hidden;">
+            <table class="w-table">
+              <thead><tr><th>Course</th><th>Attended</th><th>Total</th><th>Percentage</th><th>Status</th></tr></thead>
+              <tbody>
+                ${protoState.attendance.map((a) => {
+                  const pct = Math.round((a.attended / a.total) * 100);
+                  const st = pct >= 85 ? 'Good' : pct >= 75 ? 'Warning' : 'Low';
+                  return `<tr>
+                    <td><strong>${a.code}</strong> — ${a.title}</td>
+                    <td>${a.attended}</td>
+                    <td>${a.total}</td>
+                    <td><span class="w-progress"><div style="width:${pct}%"></div></span><strong>${pct}%</strong></td>
+                    <td><span class="w-badge">• ${st}</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (r === 'grades') {
+        return `
+          <div class="w-box" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <div><div class="w-muted">Current Semester GPA</div><div style="font-size:20px; font-weight:800;">3.67 / 4.00</div></div>
+            <span class="w-badge">Good Academic Standing</span>
+          </div>
+          <div class="w-box" style="padding:0; overflow:hidden;">
+            <table class="w-table">
+              <thead><tr><th>Course</th><th>Assessment</th><th>Obtained</th><th>Total</th><th>Percentage</th><th>Grade</th></tr></thead>
+              <tbody>
+                ${protoState.grades.map((g) => `
+                  <tr>
+                    <td><strong>${g.code}</strong> — ${g.title}</td>
+                    <td>${g.assessment}</td>
+                    <td><strong>${g.obtained}</strong></td>
+                    <td>${g.total}</td>
+                    <td>${Math.round((g.obtained / g.total) * 100)}%</td>
+                    <td><span class="w-badge">${g.grade}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (r === 'assignments') {
+        const list = protoState.assignFilter === 'all' ? protoState.assignments : protoState.assignments.filter((a) => a.status === protoState.assignFilter);
+        return `
+          <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+            ${['all', 'pending', 'submitted', 'graded'].map((f) => `
+              <button data-hotspot class="w-btn ${protoState.assignFilter === f ? 'w-btn-solid' : ''}" style="text-transform:capitalize;" onclick="setAssignFilter('${f}')">${f}</button>
+            `).join('')}
+          </div>
+          <div class="w-box" style="padding:0;">
+            ${list.length ? list.map((a, idx) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 16px; ${idx ? 'border-top:1.5px solid #cbd5e1;' : ''}">
+                <div>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <strong style="font-size:12px;">${a.code}</strong>
+                    <span class="w-badge" style="text-transform:capitalize;">${a.status}</span>
+                  </div>
+                  <div style="font-size:13px; font-weight:700; margin-top:4px;">${a.title}</div>
+                  <div class="w-muted">Due: ${a.due}</div>
+                </div>
+                <button data-hotspot class="w-btn" onclick="openAssignModal('${a.id}')">View Details</button>
+              </div>
+            `).join('') : '<div style="padding:28px; text-align:center;" class="w-muted">No assignments found for this filter.</div>'}
+          </div>
+        `;
+      }
+
+      if (r === 'announcements') {
+        return `
+          <div class="w-box" style="padding:0;">
+            ${protoState.announcements.map((n, idx) => `
+              <div data-hotspot onclick="openNoticeModal('${n.id}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:14px 16px; ${idx ? 'border-top:1.5px solid #cbd5e1;' : ''}">
+                <div>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <span class="w-badge">${n.category}</span>
+                    <span class="w-muted">${n.date}</span>
+                  </div>
+                  <div style="font-size:13px; font-weight:700; margin-top:6px;">${n.title}</div>
+                </div>
+                <span style="font-size:12px; font-weight:700; text-decoration:underline;">Read Notice</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (r === 'settings') {
+        const p = protoState.profile;
+        return `
+          <div class="w-box" style="max-width:560px;">
+            <div style="font-size:15px; font-weight:800;">Profile & Preferences</div>
+            <div class="w-muted" style="margin-bottom:14px;">Manage your student information and alerts</div>
+            ${protoState.settingsError ? `<div class="w-alert" role="alert">⚠ ${protoState.settingsError}</div>` : ''}
+            <div style="margin-bottom:10px;"><label style="font-size:12px; font-weight:700;">Student ID</label><input class="w-input" value="${p.id}" disabled style="opacity:0.65;"/></div>
+            <div style="margin-bottom:10px;"><label style="font-size:12px; font-weight:700;">Full Name *</label><input id="p-set-name" class="w-input" value="${p.name}"/></div>
+            <div style="margin-bottom:10px;"><label style="font-size:12px; font-weight:700;">Email *</label><input id="p-set-email" class="w-input" value="${p.email}"/></div>
+            <div class="w-grid-2" style="margin-top:0; margin-bottom:12px;">
+              <div><label style="font-size:12px; font-weight:700;">Department *</label><input id="p-set-dept" class="w-input" value="${p.department}"/></div>
+              <div><label style="font-size:12px; font-weight:700;">Semester *</label><input id="p-set-sem" class="w-input" value="${p.semester}"/></div>
+            </div>
+            <div style="margin-bottom:14px; font-size:12px;">
+              <label style="display:flex; gap:8px; align-items:center; margin-bottom:6px;"><input type="checkbox" id="p-set-a1" ${p.emailAlerts ? 'checked' : ''}/> Receive announcement email alerts</label>
+              <label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="p-set-a2" ${p.deadlineReminders ? 'checked' : ''}/> Receive assignment deadline reminders</label>
+            </div>
+            <button data-hotspot class="w-btn w-btn-solid" onclick="saveProtoSettings()">Save Changes</button>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderProtoModal() {
+      const m = protoState.modal;
+      if (!m) return '';
+      let body = '';
+      if (m.type === 'course') {
+        const c = protoState.courses.find((x) => x.code === m.id);
+        body = `
+          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
+            <div><div style="font-size:15px; font-weight:800;">${c.code} — ${c.title}</div><div class="w-muted">Instructor: ${c.instructor}</div></div>
+            <button data-hotspot class="w-btn" onclick="closeProtoModal()">✕</button>
+          </div>
+          <p style="font-size:12.5px;">${c.desc}</p>
+          <div class="w-dashed" style="font-size:12px; margin-bottom:10px;">
+            <div><strong>Schedule:</strong> ${c.schedule}</div>
+            <div><strong>Email:</strong> ${c.email}</div>
+            <div><strong>Credits:</strong> ${c.credits}</div>
+          </div>
+          <div style="font-size:12px; font-weight:700; margin-bottom:4px;">Course Resources:</div>
+          <ul style="margin:0; padding-left:18px; font-size:12px;">${c.resources.map((r) => `<li>${r}</li>`).join('')}</ul>
+        `;
+      } else if (m.type === 'assign') {
+        const a = protoState.assignments.find((x) => x.id === m.id);
+        body = `
+          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
+            <div><div style="font-size:15px; font-weight:800;">${a.title}</div><div class="w-muted">${a.code} • Due ${a.due}</div></div>
+            <button data-hotspot class="w-btn" onclick="closeProtoModal()">✕</button>
+          </div>
+          <div style="font-size:12px; font-weight:700;">Instructions</div>
+          <p style="font-size:12.5px; margin-top:4px;">${a.instructions}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1.5px solid #cbd5e1; padding-top:12px; margin-top:14px;">
+            <span class="w-badge" style="text-transform:capitalize;">${a.status}</span>
+            ${a.status === 'pending' ? `<button data-hotspot class="w-btn w-btn-solid" onclick="submitProtoAssign('${a.id}')">Mark as Submitted</button>` : ''}
+          </div>
+        `;
+      } else if (m.type === 'notice') {
+        const n = protoState.announcements.find((x) => x.id === m.id);
+        body = `
+          <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
+            <div><div style="font-size:15px; font-weight:800;">${n.title}</div><div class="w-muted">${n.category} • ${n.date}</div></div>
+            <button data-hotspot class="w-btn" onclick="closeProtoModal()">✕</button>
+          </div>
+          <p style="font-size:13px; line-height:1.55;">${n.body}</p>
+        `;
+      }
+      return `<div class="w-modal-backdrop open" onclick="if(event.target===this) closeProtoModal()"><div class="w-modal-card">${body}</div></div>`;
+    }
+
+    // Prototype Event Handlers
+    window.handleProtoLogin = function () {
+      const email = document.getElementById('p-login-email').value.trim();
+      const pass = document.getElementById('p-login-pass').value.trim();
+      if (!email) { protoState.loginError = 'Please enter your student email or ID.'; renderProto(); return; }
+      if (pass.length < 4) { protoState.loginError = 'Password must be at least 4 characters.'; renderProto(); return; }
+      protoState.loginError = '';
+      protoState.loggedIn = true;
+      protoState.route = 'dashboard';
+      showProtoToast('Signed in successfully.');
+    };
+    window.logoutProto = function () { protoState.loggedIn = false; protoState.modal = null; showProtoToast('Logged out.'); };
+    window.toggleProtoDark = function () { protoState.darkMode = !protoState.darkMode; renderProto(); };
+    window.navProto = function (r) { protoState.route = r; protoState.modal = null; renderProto(); };
+    window.setDayFilter = function (d) { protoState.dayFilter = d; renderProto(); };
+    window.setAssignFilter = function (f) { protoState.assignFilter = f; renderProto(); };
+    window.openCourseModal = function (code) { protoState.modal = { type: 'course', id: code }; renderProto(); };
+    window.openAssignModal = function (id) { protoState.modal = { type: 'assign', id }; renderProto(); };
+    window.openNoticeModal = function (id) { protoState.modal = { type: 'notice', id }; renderProto(); };
+    window.closeProtoModal = function () { protoState.modal = null; renderProto(); };
+    window.submitProtoAssign = function (id) {
+      const item = protoState.assignments.find((x) => x.id === id);
+      if (item) item.status = 'submitted';
+      showProtoToast('Assignment marked as submitted!');
+    };
+    window.saveProtoSettings = function () {
+      const name = document.getElementById('p-set-name').value.trim();
+      const email = document.getElementById('p-set-email').value.trim();
+      const dept = document.getElementById('p-set-dept').value.trim();
+      const sem = document.getElementById('p-set-sem').value.trim();
+      if (!name || !email || !dept || !sem) { protoState.settingsError = 'Please fill in all required profile fields.'; renderProto(); return; }
+      if (!email.includes('@')) { protoState.settingsError = 'Please enter a valid email address.'; renderProto(); return; }
+      protoState.settingsError = '';
+      protoState.profile.name = name;
+      protoState.profile.email = email;
+      protoState.profile.department = dept;
+      protoState.profile.semester = sem;
+      protoState.profile.emailAlerts = document.getElementById('p-set-a1').checked;
+      protoState.profile.deadlineReminders = document.getElementById('p-set-a2').checked;
+      showProtoToast('Profile preferences saved.');
+    };
+
+    renderProto();
+  </script>
+</body>
+</html>

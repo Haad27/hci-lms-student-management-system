@@ -2,43 +2,45 @@ import React, { useState } from 'react';
 import { Eye, EyeOff, GraduationCap, Moon, Sun } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export const LoginScreen: React.FC = () => {
   const { login, darkMode, toggleDarkMode } = usePortal();
-  const [email, setEmail] = useState('amina.tariq@giki.edu.pk');
-  const [password, setPassword] = useState('demo1234');
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; password?: string }>({});
   const [formError, setFormError] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedEmail = email.trim();
-    const errors: { email?: string; password?: string } = {};
+    const trimmedName = name.trim();
+    const errors: { name?: string; password?: string } = {};
 
-    if (!trimmedEmail) {
-      errors.email = 'Please enter your student email or ID.';
-    } else if (trimmedEmail.includes('@') && !EMAIL_REGEX.test(trimmedEmail)) {
-      errors.email = 'Please enter a valid email address.';
+    if (!trimmedName) {
+      errors.name = 'Please enter your name.';
     }
 
-    if (password.trim().length < 4) {
-      errors.password = 'Password must be at least 4 characters.';
+    if (!password) {
+      errors.password = 'Please enter your password.';
     }
 
-    if (errors.email || errors.password) {
+    if (errors.name || errors.password) {
       setFieldErrors(errors);
-      setFormError('Please fix the highlighted fields to sign in.');
+      setFormError('Please fill in all required fields to sign in.');
+      return;
+    }
+
+    const ok = login(trimmedName, password);
+    if (!ok) {
+      setFieldErrors({
+        name: 'Check your name.',
+        password: 'Check your password.',
+      });
+      setFormError('Invalid name or password. Please try again.');
       return;
     }
 
     setFieldErrors({});
     setFormError('');
-    const ok = login(trimmedEmail, password);
-    if (!ok) {
-      setFormError('Invalid credentials. Please check your details and try again.');
-    }
   };
 
   return (
@@ -72,27 +74,28 @@ export const LoginScreen: React.FC = () => {
           )}
 
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-slate-700">
-              Student Email or ID <span className="text-rose-600">*</span>
+            <label htmlFor="login-name" className="block text-sm font-medium text-slate-700">
+              Name <span className="text-rose-600">*</span>
             </label>
             <input
-              id="login-email"
+              id="login-name"
               type="text"
-              value={email}
-              aria-invalid={Boolean(fieldErrors.email)}
+              value={name}
+              aria-invalid={Boolean(fieldErrors.name)}
               onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                setName(e.target.value);
+                if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                if (formError) setFormError('');
               }}
-              placeholder="e.g. amina.tariq@giki.edu.pk"
+              placeholder="Enter your name (e.g. ali)"
               className={`mt-1.5 w-full rounded-lg border px-3.5 py-2 text-sm text-slate-900 focus:ring-2 focus:outline-none ${
-                fieldErrors.email
+                fieldErrors.name
                   ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
                   : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20'
               }`}
             />
-            {fieldErrors.email && (
-              <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p>
+            {fieldErrors.name && (
+              <p className="mt-1 text-xs text-rose-600">{fieldErrors.name}</p>
             )}
           </div>
 
@@ -109,6 +112,7 @@ export const LoginScreen: React.FC = () => {
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                  if (formError) setFormError('');
                 }}
                 placeholder="Enter your password"
                 className={`w-full rounded-lg border py-2 pr-10 pl-3.5 text-sm text-slate-900 focus:ring-2 focus:outline-none ${
@@ -139,8 +143,9 @@ export const LoginScreen: React.FC = () => {
           </button>
         </form>
 
-        <p className="mt-5 rounded-lg bg-slate-50 px-3.5 py-2.5 text-center text-xs text-slate-500">
-          Demo prototype: pre-filled credentials are ready, or enter any email/ID and 4+ character password.
+        <p className="mt-5 rounded-lg bg-slate-50 px-3.5 py-2.5 text-center text-xs text-slate-600">
+          Demo account: <strong className="font-semibold text-slate-800">Name: ali</strong> ·{' '}
+          <strong className="font-semibold text-slate-800">Password: 1234</strong>
         </p>
       </div>
     </div>

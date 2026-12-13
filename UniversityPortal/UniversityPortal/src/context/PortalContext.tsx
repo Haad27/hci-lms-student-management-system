@@ -22,7 +22,7 @@ import {
 
 interface PortalContextValue {
   isLoggedIn: boolean;
-  login: (email: string, password: string) => boolean;
+  login: (name: string, password: string) => boolean;
   logout: () => void;
   activeRoute: NavRoute;
   setActiveRoute: (route: NavRoute) => void;
@@ -79,8 +79,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setTimeout(() => dismissToast(id), 3500);
   };
 
-  const login = (email: string, password: string) => {
-    if (!email.trim() || password.trim().length < 4) {
+  const login = (name: string, password: string) => {
+    if (name.trim().toLowerCase() !== 'ali' || password !== '1234') {
       return false;
     }
     setIsLoggedIn(true);
