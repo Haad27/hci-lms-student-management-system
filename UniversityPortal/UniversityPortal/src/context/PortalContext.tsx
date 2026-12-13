@@ -82,9 +82,35 @@ interface PortalContextValue {
 
 const PortalContext = createContext<PortalContextValue | undefined>(undefined);
 
+const SESSION_LOGGED_IN_KEY = 'portal-session-logged-in';
+const SESSION_ROUTE_KEY = 'portal-session-route';
+const VALID_ROUTES: NavRoute[] = [
+  'dashboard',
+  'courses',
+  'timetable',
+  'attendance',
+  'grades',
+  'assignments',
+  'announcements',
+  'settings',
+];
+
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [activeRoute, setActiveRoute] = useState<NavRoute>('dashboard');
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(SESSION_LOGGED_IN_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [activeRoute, setActiveRoute] = useState<NavRoute>(() => {
+    try {
+      const saved = sessionStorage.getItem(SESSION_ROUTE_KEY) as NavRoute | null;
+      return saved && VALID_ROUTES.includes(saved) ? saved : 'dashboard';
+    } catch {
+      return 'dashboard';
+    }
+  });
 
   const [profile, setProfile] = useState<StudentProfile>(() =>
     loadSavedField('profile', DEMO_PROFILE)
@@ -139,6 +165,16 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [profile, courses, timetable, attendance, assignments, announcements]);
 
+  useEffect(() => {
+    try {
+      if (isLoggedIn) {
+        sessionStorage.setItem(SESSION_ROUTE_KEY, activeRoute);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [isLoggedIn, activeRoute]);
+
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
   const dismissToast = (id: string) => {
@@ -155,6 +191,12 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (name.trim().toLowerCase() !== 'ali' || password !== '1234') {
       return false;
     }
+    try {
+      sessionStorage.setItem(SESSION_LOGGED_IN_KEY, 'true');
+      sessionStorage.setItem(SESSION_ROUTE_KEY, 'dashboard');
+    } catch {
+      // ignore storage errors
+    }
     setIsLoggedIn(true);
     setActiveRoute('dashboard');
     addToast(`Welcome back, ${profile.name}`, 'success');
@@ -162,6 +204,12 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const logout = () => {
+    try {
+      sessionStorage.removeItem(SESSION_LOGGED_IN_KEY);
+      sessionStorage.removeItem(SESSION_ROUTE_KEY);
+    } catch {
+      // ignore storage errors
+    }
     setIsLoggedIn(false);
     setActiveRoute('dashboard');
   };
