@@ -95,6 +95,11 @@ const VALID_ROUTES: NavRoute[] = [
   'settings',
 ];
 
+function getRouteFromPath(pathname: string): NavRoute | null {
+  const segment = pathname.replace(/^\/+|\/+$/g, '').toLowerCase() as NavRoute;
+  return VALID_ROUTES.includes(segment) ? segment : null;
+}
+
 export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
     try {
@@ -103,7 +108,9 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return false;
     }
   });
-  const [activeRoute, setActiveRoute] = useState<NavRoute>(() => {
+  const [activeRoute, setActiveRouteState] = useState<NavRoute>(() => {
+    const pathRoute = getRouteFromPath(window.location.pathname);
+    if (pathRoute) return pathRoute;
     try {
       const saved = sessionStorage.getItem(SESSION_ROUTE_KEY) as NavRoute | null;
       return saved && VALID_ROUTES.includes(saved) ? saved : 'dashboard';
@@ -111,6 +118,14 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return 'dashboard';
     }
   });
+
+  const setActiveRoute = (route: NavRoute) => {
+    setActiveRouteState(route);
+    const targetPath = `/${route}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ route }, '', targetPath);
+    }
+  };
 
   const [profile, setProfile] = useState<StudentProfile>(() =>
     loadSavedField('profile', DEMO_PROFILE)
@@ -175,6 +190,32 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, [isLoggedIn, activeRoute]);
 
+  useEffect(() => {
+    const expectedPath = isLoggedIn ? `/${activeRoute}` : '/login';
+    if (window.location.pathname !== expectedPath) {
+      window.history.replaceState(isLoggedIn ? { route: activeRoute } : null, '', expectedPath);
+    }
+
+    const handlePopState = () => {
+      if (!isLoggedIn) {
+        if (window.location.pathname !== '/login') {
+          window.history.replaceState(null, '', '/login');
+        }
+        return;
+      }
+      const nextRoute = getRouteFromPath(window.location.pathname);
+      if (nextRoute) {
+        setActiveRouteState(nextRoute);
+      } else {
+        setActiveRouteState('dashboard');
+        window.history.replaceState({ route: 'dashboard' }, '', '/dashboard');
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [isLoggedIn, activeRoute]);
+
   const toggleDarkMode = () => setDarkMode((prev) => !prev);
 
   const dismissToast = (id: string) => {
@@ -198,7 +239,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // ignore storage errors
     }
     setIsLoggedIn(true);
-    setActiveRoute('dashboard');
+    setActiveRouteState('dashboard');
+    window.history.pushState({ route: 'dashboard' }, '', '/dashboard');
     addToast(`Welcome back, ${profile.name}`, 'success');
     return true;
   };
@@ -211,7 +253,8 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // ignore storage errors
     }
     setIsLoggedIn(false);
-    setActiveRoute('dashboard');
+    setActiveRouteState('dashboard');
+    window.history.pushState(null, '', '/login');
   };
 
   const submitAssignment = (
