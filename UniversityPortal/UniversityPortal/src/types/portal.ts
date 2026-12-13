@@ -31,6 +31,14 @@ export interface TimetableEntry {
   room: string;
 }
 
+export interface CatalogCourse extends Course {
+  timetableSlots: Array<{
+    day: DayOfWeek;
+    time: string;
+    room: string;
+  }>;
+}
+
 export interface AttendanceRecord {
   courseCode: string;
   courseTitle: string;
@@ -49,13 +57,23 @@ export interface GradeRecord {
 
 export type AssignmentStatus = 'pending' | 'submitted' | 'graded';
 
+export interface SubmissionRecord {
+  submittedAt: string;
+  isLate: boolean;
+  fileName?: string;
+  submissionLink?: string;
+  note?: string;
+}
+
 export interface Assignment {
   id: string;
   courseCode: string;
   title: string;
-  dueDate: string;
+  assignedAt: string; // ISO date-time when assignment was given
+  dueDate: string;    // ISO date-time deadline
   status: AssignmentStatus;
   instructions: string;
+  submission?: SubmissionRecord;
 }
 
 export interface Announcement {
@@ -64,25 +82,8 @@ export interface Announcement {
   category: 'Academic' | 'Exam' | 'Campus';
   date: string;
   body: string;
-}
-
-export interface SubmissionRecord {
-  submittedAt: string;
-  fileName?: string;
-  submissionLink?: string;
-  note?: string;
-}
-
-export interface CatalogCourse {
-  id: string;
-  code: string;
-  title: string;
-  credits: number;
-  instructor: string;
-  schedule: string;
-  day: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri';
-  time: string;
-  room: string;
+  isRead?: boolean;
+  isBookmarked?: boolean;
 }
 
 export interface StudentProfile {
