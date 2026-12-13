@@ -23,7 +23,7 @@ import {
   MAX_CREDIT_HOURS,
 } from '../data/mockPortalData';
 
-const STORAGE_KEY = 'portal-interactive-state-v2';
+const STORAGE_KEY = 'portal-interactive-state-v3';
 
 interface PersistedPortalState {
   profile: StudentProfile;

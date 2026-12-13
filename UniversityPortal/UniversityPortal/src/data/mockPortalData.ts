@@ -13,8 +13,8 @@ export const MAX_CREDIT_HOURS = 18;
 
 export const DEMO_PROFILE: StudentProfile = {
   id: '2024-CS-042',
-  name: 'Amina Tariq',
-  email: 'amina.tariq@giki.edu.pk',
+  name: 'Ali',
+  email: 'ali@giki.edu.pk',
   department: 'Computer Science',
   semester: '5th Semester',
   emailAlerts: true,
