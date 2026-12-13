@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Calculator, History, RotateCcw } from 'lucide-react';
+import { Calculator, RotateCcw } from 'lucide-react';
 import { usePortal } from '../context/PortalContext';
 import { GradeRecord } from '../types/portal';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
@@ -104,7 +104,6 @@ export const GradesScreen: React.FC = () => {
   const { grades, courses } = usePortal();
 
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>('sem-5');
-  const [showBreakdown, setShowBreakdown] = useState(false);
   const [courseFilter, setCourseFilter] = useState<string>('All');
   const [showCalculator, setShowCalculator] = useState(false);
   const [targetGrades, setTargetGrades] = useState<Record<string, string>>({});
@@ -189,20 +188,8 @@ export const GradesScreen: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
             <Badge variant={standing.variant}>{standing.label}</Badge>
-            <button
-              type="button"
-              onClick={() => setShowBreakdown((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                showBreakdown
-                  ? 'bg-blue-700 text-white hover:bg-blue-800'
-                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <History className="h-4 w-4" aria-hidden="true" />
-              {showBreakdown ? 'Hide Semester Breakdown' : 'Semester Breakdown'}
-            </button>
             {isCurrentSemester && (
               <button
                 type="button"
@@ -220,49 +207,6 @@ export const GradesScreen: React.FC = () => {
           </div>
         </CardBody>
       </Card>
-
-      {showBreakdown && (
-        <Card>
-          <CardHeader
-            title="Per-Semester GPA & CGPA"
-            subtitle="Select any semester to inspect its SGPA, CGPA, and course results"
-          />
-          <CardBody>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {semesterRecords.map((sem) => {
-                const isSelected = sem.id === selectedSemesterId;
-                return (
-                  <button
-                    key={sem.id}
-                    type="button"
-                    onClick={() => handleSelectSemester(sem.id)}
-                    className={`rounded-xl border p-3.5 text-left transition-colors ${
-                      isSelected
-                        ? 'border-blue-600 bg-blue-50/70 ring-1 ring-blue-600'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                    }`}
-                  >
-                    <p className="text-xs font-semibold text-slate-900">{sem.shortLabel}</p>
-                    <p className="text-[11px] text-slate-500">{sem.term}</p>
-                    <div className="mt-2.5 flex items-baseline justify-between gap-2 text-xs">
-                      <span className="text-slate-500">SGPA</span>
-                      <span className="font-bold text-slate-900 tabular-nums">
-                        {sem.sgpa.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-baseline justify-between gap-2 text-xs">
-                      <span className="text-slate-500">CGPA</span>
-                      <span className="font-bold text-blue-700 tabular-nums">
-                        {sem.cgpa.toFixed(2)}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </CardBody>
-        </Card>
-      )}
 
       {isCurrentSemester && showCalculator && (
         <Card>
